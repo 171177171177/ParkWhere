@@ -139,9 +139,9 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\build.ps1
 
 ```
 app/
-  src/com/lcs/parkwhere/     24 个 Java 文件，约 4700 行
+  src/com/lcs/parkwhere/     25 个 Java 文件，约 6000 行
   res/                       布局、颜色、主题、矢量图标
-  assets/map.html            自绘瓦片地图引擎（约 830 行）
+  assets/map.html            自绘瓦片地图引擎（约 900 行）
   AndroidManifest.xml
 ios/                         PWA 单文件版
 tools/                       构建、检查、渲染与探测脚本
@@ -199,3 +199,4 @@ CI 会在每次推送时构建一次 APK（见 [`.github/workflows/android.yml`]
 - 项目在 **DeepSeek 编程智能体**辅助下开发完成，人负责定义判据、验收与决策，AI 负责实现与初定位
 - 地图瓦片由高德与 OpenStreetMap 提供
 - 图标为自绘矢量资源，无第三方素材
+- 感谢 [@EtoileZzz](https://github.com/EtoileZzz) 对本项目的贡献

@@ -99,7 +99,7 @@ App 需要在 `Info.plist` 声明 `NSLocationWhenInUseUsageDescription`、`NSLoc
 
 ```
 ios/
-  index.html            单文件 PWA（地图引擎 + 全部逻辑，1332 行）
+  index.html            单文件 PWA（地图引擎 + 全部逻辑，1334 行）
   manifest.webmanifest  PWA 清单（名称、图标、全屏模式）
   apple-touch-icon.png  180×180，iOS 主屏图标
   icon-192.png          192×192
