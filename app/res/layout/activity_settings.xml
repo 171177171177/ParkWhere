@@ -1,0 +1,510 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="?attr/pwBgRoot"
+    android:fitsSystemWindows="true"
+    android:orientation="vertical">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingLeft="20dp"
+        android:paddingTop="16dp"
+        android:paddingRight="16dp"
+        android:paddingBottom="6dp">
+
+        <TextView
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:fontFamily="sans-serif-medium"
+            android:letterSpacing="0.02"
+            android:text="设置"
+            android:textColor="?attr/pwTextPrimary"
+            android:textSize="22sp"
+            android:textStyle="bold" />
+
+        <TextView
+            android:id="@+id/btn_done"
+            style="@style/SegItem"
+            android:layout_width="wrap_content"
+            android:background="?attr/pwBgSegOn"
+            android:text="完成"
+            android:textColor="?attr/pwAccent"
+            android:textStyle="bold" />
+    </LinearLayout>
+
+    <ScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:clipToPadding="false"
+        android:paddingBottom="28dp">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingLeft="20dp"
+            android:paddingRight="20dp">
+
+            <TextView
+                style="@style/SetSection"
+                android:text="外观" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/seg_theme_sys"
+                    style="@style/SegItem"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:background="?attr/pwBgSegOff"
+                    android:text="跟随系统"
+                    android:textColor="?attr/pwTextPrimary" />
+
+                <TextView
+                    android:id="@+id/seg_theme_dark"
+                    style="@style/SegItem"
+                    android:layout_width="0dp"
+                    android:layout_marginLeft="8dp"
+                    android:layout_weight="1"
+                    android:background="?attr/pwBgSegOff"
+                    android:text="深色"
+                    android:textColor="?attr/pwTextPrimary" />
+
+                <TextView
+                    android:id="@+id/seg_theme_light"
+                    style="@style/SegItem"
+                    android:layout_width="0dp"
+                    android:layout_marginLeft="8dp"
+                    android:layout_weight="1"
+                    android:background="?attr/pwBgSegOff"
+                    android:text="浅色"
+                    android:textColor="?attr/pwTextPrimary" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/SetHint"
+                android:text="深色模式自动对地图底图应用护眼暗色滤镜，浅色模式还原亮白底图与卡片" />
+
+            <TextView
+                style="@style/SetSection"
+                android:text="离车提醒" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/SetTitle"
+                    android:text="离车提醒距离" />
+
+                <TextView
+                    android:id="@+id/tv_alarm_value"
+                    style="@style/SetValue"
+                    android:text="300 m" />
+            </LinearLayout>
+
+            <SeekBar
+                android:id="@+id/seek_alarm"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="56"
+                android:paddingLeft="0dp"
+                android:paddingRight="0dp" />
+
+            <TextView
+                style="@style/SetHint"
+                android:text="走出这个距离后，手机提醒你车停在哪（100 m ~ 1.5 km）" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/SetTitle"
+                    android:text="回到车旁提示" />
+
+                <TextView
+                    android:id="@+id/tv_return_value"
+                    style="@style/SetValue"
+                    android:text="45 m" />
+            </LinearLayout>
+
+            <SeekBar
+                android:id="@+id/seek_return"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="36"
+                android:paddingLeft="0dp"
+                android:paddingRight="0dp" />
+
+            <TextView
+                style="@style/SetHint"
+                android:text="走近到这个距离时会提示「已回到车旁」" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/SetTitle"
+                    android:text="重复提醒间隔" />
+
+                <TextView
+                    android:id="@+id/tv_repeat_value"
+                    style="@style/SetValue"
+                    android:text="10 分钟" />
+            </LinearLayout>
+
+            <SeekBar
+                android:id="@+id/seek_repeat"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="59"
+                android:paddingLeft="0dp"
+                android:paddingRight="0dp" />
+
+            <TextView
+                style="@style/SetHint"
+                android:text="隔着多久再提醒一次，避免刷屏" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/SetTitle"
+                    android:text="守护时段" />
+
+                <TextView
+                    android:id="@+id/tv_window_value"
+                    style="@style/SetValue"
+                    android:text="全天" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="6dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btn_window_set"
+                    style="@style/SegItem"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:background="?attr/pwBgSegOff"
+                    android:text="设定时段"
+                    android:textColor="?attr/pwTextPrimary" />
+
+                <TextView
+                    android:id="@+id/btn_window_clear"
+                    style="@style/SegItem"
+                    android:layout_width="0dp"
+                    android:layout_marginLeft="8dp"
+                    android:layout_weight="1"
+                    android:background="?attr/pwBgSegOff"
+                    android:text="恢复全天"
+                    android:textColor="?attr/pwTextPrimary" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/SetHint"
+                android:text="只在时间段内提醒，比如只在 7:00 到 23:00 守护" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/SetTitle"
+                    android:text="停留过久提醒" />
+
+                <TextView
+                    android:id="@+id/tv_stay_value"
+                    style="@style/SetValue"
+                    android:text="关" />
+            </LinearLayout>
+
+            <SeekBar
+                android:id="@+id/seek_stay"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="12"
+                android:paddingLeft="0dp"
+                android:paddingRight="0dp" />
+
+            <TextView
+                style="@style/SetHint"
+                android:text="停车超过这个时长提醒一次，适合计费或限时车位（0 = 关）" />
+
+            <TextView
+                style="@style/SetSection"
+                android:text="定位" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/SetTitle"
+                    android:text="高精度定位" />
+
+                <Switch
+                    android:id="@+id/sw_high_acc"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/SetHint"
+                android:text="开启：GPS 每秒更新、更准、稍费电；关闭：约每 12 秒更新一次，更省电" />
+
+            <TextView
+                style="@style/SetSection"
+                android:text="地图" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/SetTitle"
+                    android:text="底图" />
+
+                <TextView
+                    android:id="@+id/seg_amap"
+                    style="@style/SegItem"
+                    android:layout_width="wrap_content"
+                    android:background="?attr/pwBgSegOff"
+                    android:text="高德"
+                    android:textColor="?attr/pwTextPrimary" />
+
+                <TextView
+                    android:id="@+id/seg_osm"
+                    style="@style/SegItem"
+                    android:layout_width="wrap_content"
+                    android:layout_marginLeft="8dp"
+                    android:background="?attr/pwBgSegOff"
+                    android:text="OSM"
+                    android:textColor="?attr/pwTextPrimary" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/SetHint"
+                android:text="高德：中文标注、国内速度快；OSM：海外可用" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/SetTitle"
+                    android:text="显示移动轨迹" />
+
+                <Switch
+                    android:id="@+id/sw_track"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/SetHint"
+                android:text="在地图上用细线画出你最近走过的路线" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/SetTitle"
+                    android:text="拖动地图松手后弹回信息卡" />
+
+                <Switch
+                    android:id="@+id/sw_auto_expand"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/SetHint"
+                android:text="开启：缩放或拖动地图时信息卡先收起让出视野，松手后自动平滑弹回；关闭：保持收起直到手动点开" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/SetTitle"
+                    android:text="默认地图缩放" />
+
+                <TextView
+                    android:id="@+id/tv_zoom_value"
+                    style="@style/SetValue"
+                    android:text="16 级" />
+            </LinearLayout>
+
+            <SeekBar
+                android:id="@+id/seek_zoom"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:max="7"
+                android:paddingLeft="0dp"
+                android:paddingRight="0dp" />
+
+            <TextView
+                style="@style/SetHint"
+                android:text="打开应用时地图的缩放级别，数字越大越近" />
+
+            <TextView
+                style="@style/SetSection"
+                android:text="通知" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/SetTitle"
+                    android:text="常驻停车状态栏通知" />
+
+                <Switch
+                    android:id="@+id/sw_ongoing"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/SetHint"
+                android:text="开启后停好车会在通知栏常驻显示实时计时、车位名与距离，支持 Android 16 实况胶囊" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/SetTitle"
+                    android:text="震动提醒" />
+
+                <Switch
+                    android:id="@+id/sw_vibrate"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/SetTitle"
+                    android:text="自动识别位置标签" />
+
+                <Switch
+                    android:id="@+id/sw_autolabel"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/SetHint"
+                android:text="记录车位时自动填好「XX路 / XX广场」，不用每次手输；识别错了点卡片即可修改" />
+
+            <TextView
+                style="@style/SetSection"
+                android:text="数据" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btn_export"
+                    style="@style/SegItem"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:background="?attr/pwBgSegOff"
+                    android:text="导出备份"
+                    android:textColor="?attr/pwAccent" />
+
+                <TextView
+                    android:id="@+id/btn_import"
+                    style="@style/SegItem"
+                    android:layout_width="0dp"
+                    android:layout_marginLeft="8dp"
+                    android:layout_weight="1"
+                    android:background="?attr/pwBgSegOff"
+                    android:text="导入备份"
+                    android:textColor="?attr/pwTextPrimary" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/SetHint"
+                android:text="备份包含全部车位、行程和设置，存成一个 JSON 文件；导入不会删除现有记录，只补充缺的" />
+
+            <TextView
+                android:id="@+id/btn_clear_history"
+                style="@style/SegItem"
+                android:layout_width="match_parent"
+                android:layout_marginTop="10dp"
+                android:background="?attr/pwBgSegOff"
+                android:text="清空全部记录"
+                android:textColor="?attr/pwDanger" />
+
+            <TextView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="22dp"
+                android:layout_marginBottom="10dp"
+                android:text="泊位 2.4 · 本地存储，不上传任何数据"
+                android:textColor="?attr/pwTextTertiary"
+                android:textSize="11sp" />
+        </LinearLayout>
+    </ScrollView>
+</LinearLayout>

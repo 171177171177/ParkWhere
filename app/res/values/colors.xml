@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Dark palette -->
+    <color name="bg_root">#FF0B0F14</color>
+    <color name="bg_card">#F2161E28</color>
+    <color name="stroke_card">#22FFFFFF</color>
+    <color name="accent">#FF3DDC97</color>
+    <color name="accent_on">#FF062018</color>
+    <color name="accent_deep">#FF0E3B2A</color>
+    <color name="text_primary">#FFF2F6FA</color>
+    <color name="text_secondary">#FFA7B4C4</color>
+    <color name="text_tertiary">#FF6B7A8C</color>
+    <color name="btn_solid">#FA1D2733</color>
+    <color name="btn_solid_alt">#FA111821</color>
+    <color name="btn_stroke">#38FFFFFF</color>
+    <color name="ghost_fill">#F01B2430</color>
+    <color name="ghost_stroke">#2EFFFFFF</color>
+    <color name="scrim_bottom">#A60B0F14</color>
+    <color name="divider">#1FFFFFFF</color>
+    <color name="danger">#FFFF6B6B</color>
+    <color name="danger_fill">#FFDC3E42</color>
+    <color name="overlay_scrim_dark">#F50B0F14</color>
+    <color name="handle_dark">#4DFFFFFF</color>
+
+    <!-- Light palette -->
+    <color name="bg_root_light">#FFF4F7FA</color>
+    <color name="bg_card_light">#FAFFFFFF</color>
+    <color name="stroke_card_light">#1A0F172A</color>
+    <color name="accent_light">#FF0FA968</color>
+    <color name="accent_on_light">#FFFFFFFF</color>
+    <color name="accent_soft_light">#1F0FA968</color>
+    <color name="text_primary_light">#FF0F172A</color>
+    <color name="text_secondary_light">#FF475569</color>
+    <color name="text_tertiary_light">#FF94A3B8</color>
+    <color name="btn_solid_light">#FAFFFFFF</color>
+    <color name="btn_stroke_light">#200F172A</color>
+    <color name="ghost_fill_light">#F5FFFFFF</color>
+    <color name="ghost_stroke_light">#1F0F172A</color>
+    <color name="divider_light">#140F172A</color>
+    <color name="danger_light">#FFD92D20</color>
+    <color name="overlay_scrim_light">#F7F4F7FA</color>
+    <color name="handle_light">#330F172A</color>
+</resources>

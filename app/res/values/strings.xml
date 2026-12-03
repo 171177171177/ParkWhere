@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">泊位</string>
+
+    <!-- Long-press launcher shortcuts -->
+    <string name="sc_park">记录车位</string>
+    <string name="sc_park_long">马上记住当前车位</string>
+    <string name="sc_find">找车</string>
+    <string name="sc_find_long">导航回停车位置</string>
+</resources>

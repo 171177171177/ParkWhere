@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <attr name="pwBgRoot" format="color" />
+    <attr name="pwTextPrimary" format="color" />
+    <attr name="pwTextSecondary" format="color" />
+    <attr name="pwTextTertiary" format="color" />
+    <attr name="pwAccent" format="color" />
+    <attr name="pwAccentOn" format="color" />
+    <attr name="pwDivider" format="color" />
+    <attr name="pwDanger" format="color" />
+    <attr name="pwOverlayScrim" format="color" />
+
+    <attr name="pwBgCard" format="reference" />
+    <attr name="pwBgBtnGhost" format="reference" />
+    <attr name="pwBgIconButton" format="reference" />
+    <attr name="pwBgChip" format="reference" />
+    <attr name="pwBgSegOn" format="reference" />
+    <attr name="pwBgSegOff" format="reference" />
+    <attr name="pwBgTopScrim" format="reference" />
+    <attr name="pwBgBottomScrim" format="reference" />
+    <attr name="pwBgHandle" format="reference" />
+</resources>

@@ -1,0 +1,1333 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="泊位">
+<meta name="theme-color" content="#0B0F14" id="metaTheme">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<title>泊位</title>
+<style>
+  :root{
+    --bg:#0B0F14; --card:rgba(22,30,40,.94); --accent:#3DDC97; --accent-on:#062018;
+    --text:#F2F6FA; --text2:#A7B4C4; --text3:#6B7A8C;
+    --stroke:rgba(255,255,255,.15); --divider:rgba(255,255,255,.12);
+    --btn-bg:rgba(27,36,48,.94); --btn-stroke:rgba(255,255,255,.2);
+    --pill-bg:rgba(15,21,29,.84); --pill-stroke:rgba(255,255,255,.15);
+    --handle:rgba(255,255,255,.32); --overlay:rgba(11,15,20,.96);
+    --scrim-top:linear-gradient(180deg,rgba(11,15,20,.82),rgba(11,15,20,0));
+    --scrim-bot:linear-gradient(180deg,rgba(11,15,20,0),rgba(11,15,20,.58));
+    --shadow:0 10px 28px rgba(0,0,0,.42);
+  }
+  body[data-theme="light"]{
+    --bg:#F4F7FA; --card:rgba(255,255,255,.96); --accent:#0FA968; --accent-on:#FFFFFF;
+    --text:#0F172A; --text2:#475569; --text3:#94A3B8;
+    --stroke:rgba(15,23,42,.12); --divider:rgba(15,23,42,.1);
+    --btn-bg:rgba(255,255,255,.95); --btn-stroke:rgba(15,23,42,.14);
+    --pill-bg:rgba(255,255,255,.92); --pill-stroke:rgba(15,23,42,.12);
+    --handle:rgba(15,23,42,.22); --overlay:rgba(244,247,250,.97);
+    --scrim-top:linear-gradient(180deg,rgba(244,247,250,.88),rgba(244,247,250,0));
+    --scrim-bot:linear-gradient(180deg,rgba(244,247,250,0),rgba(244,247,250,.48));
+    --shadow:0 10px 26px rgba(15,23,42,.14);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0;height:100%;background:var(--bg);overflow:hidden;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC",sans-serif;
+    -webkit-user-select:none;user-select:none;color:var(--text)}
+  #map{position:absolute;inset:0;display:block;width:100%;height:100%;touch-action:none}
+  .top{position:absolute;top:0;left:0;right:0;height:108px;pointer-events:none;background:var(--scrim-top)}
+  .head{position:absolute;top:calc(env(safe-area-inset-top) + 12px);left:20px;right:14px;
+    display:flex;align-items:center;gap:8px;pointer-events:none}
+  .head h1{margin:0;font-size:22px;font-weight:700;letter-spacing:.4px;line-height:1.2}
+  .head .sub{margin-top:2px;font-size:11px;color:var(--text2)}
+  .grow{flex:1;min-width:0}
+  .chip{font-size:11px;color:var(--text);background:var(--pill-bg);
+    border:1px solid var(--pill-stroke);border-radius:14px;padding:6px 11px;white-space:nowrap}
+  .icon-btn{pointer-events:auto;width:38px;height:38px;padding:0;border-radius:12px;
+    background:var(--btn-bg);border:1px solid var(--btn-stroke);color:var(--text);
+    display:flex;align-items:center;justify-content:center;box-shadow:0 4px 12px rgba(0,0,0,.18);cursor:pointer}
+  .icon-btn:active{background:rgba(61,220,151,.22)}
+  #hud-left{position:absolute;left:14px;top:calc(env(safe-area-inset-top) + 84px);
+    display:flex;flex-direction:column;gap:6px;pointer-events:none}
+  .pill{display:inline-flex;align-items:center;width:fit-content;font-size:10px;
+    color:var(--text);background:var(--pill-bg);border:1px solid var(--pill-stroke);
+    padding:4px 9px;border-radius:9px;box-shadow:0 2px 8px rgba(0,0,0,.12)}
+  #scale .bar{height:4px;margin-top:2px;border:1.5px solid var(--text);border-top:none;min-width:24px}
+  .ctl{position:absolute;right:14px;top:calc(env(safe-area-inset-top) + 84px);
+    display:flex;flex-direction:column;gap:8px}
+  .ctl button{width:40px;height:40px;padding:0;border-radius:13px;background:var(--btn-bg);
+    border:1px solid var(--btn-stroke);color:var(--text);display:flex;align-items:center;
+    justify-content:center;box-shadow:0 4px 14px rgba(0,0,0,.22);cursor:pointer}
+  .ctl button:active{background:rgba(61,220,151,.25)}
+  .ctl .gap{height:4px}
+  .bottom{position:absolute;left:0;right:0;bottom:0;height:210px;pointer-events:none;background:var(--scrim-bot)}
+  .panel{position:absolute;left:14px;right:14px;
+    bottom:calc(env(safe-area-inset-bottom) + 14px);
+    display:flex;flex-direction:column;gap:9px}
+  .card{background:var(--card);border:1px solid var(--stroke);border-radius:24px;
+    padding:8px 16px 12px 16px;box-shadow:var(--shadow);transition:padding .13s ease}
+  .handle{width:36px;height:4px;border-radius:3px;background:var(--handle);margin:0 auto 6px;cursor:pointer}
+  .note-row{display:flex;align-items:center;gap:6px;min-height:28px;cursor:pointer}
+  .note{flex:1;min-width:0;font-size:15px;font-weight:600;line-height:1.35;color:var(--text);
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .summary{font-size:14px;font-weight:700;color:var(--accent);white-space:nowrap;display:none}
+  .chev{width:26px;height:26px;display:flex;align-items:center;justify-content:center;
+    color:var(--text2);transition:transform .13s ease}
+  .card.collapsed .summary{display:block}
+  .card.collapsed .chev{transform:rotate(180deg)}
+  .card-body{overflow:hidden;max-height:260px;opacity:1;
+    transition:max-height .13s cubic-bezier(.2,.9,.2,1),opacity .1s ease}
+  .card.collapsed .card-body{max-height:0;opacity:0;pointer-events:none}
+  .row{display:flex;align-items:center;margin-top:4px;gap:10px}
+  .left{flex:1;min-width:0}
+  .dist{font-size:40px;font-weight:300;color:var(--accent);line-height:1.05}
+  .sub2{font-size:12px;color:var(--text2);margin-top:3px}
+  #compassWrap{cursor:pointer;flex:none}
+  #compass{width:86px;height:86px;display:block}
+  .hr{height:1px;background:var(--divider);margin:10px 0 8px}
+  .meta-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+  .el{font-size:12px;color:var(--text2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .co{font-size:10px;color:var(--text3);white-space:nowrap}
+  .minirow{display:flex;gap:6px;margin-top:10px}
+  .mini{flex:1;height:36px;padding:0 8px;border-radius:14px;background:var(--btn-bg);
+    border:1px solid var(--btn-stroke);color:var(--text);font-size:11px;font-weight:500;
+    display:flex;align-items:center;justify-content:center;gap:4px;white-space:nowrap;cursor:pointer}
+  .mini:active{background:rgba(61,220,151,.22)}
+  .mini:disabled{opacity:.42}
+  .primary{height:54px;border-radius:18px;background:var(--accent);color:var(--accent-on);
+    font-size:16px;font-weight:700;border:0;width:100%;display:flex;align-items:center;
+    justify-content:center;gap:8px;box-shadow:0 8px 22px rgba(61,220,151,.25);cursor:pointer}
+  .primary:active{filter:brightness(.94)}
+  .bar{display:flex;gap:8px}
+  .bar button{flex:1;height:48px;border-radius:16px;background:var(--btn-bg);
+    border:1px solid var(--btn-stroke);color:var(--text);font-size:13px;font-weight:600;
+    display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+  .bar button:active{background:rgba(61,220,151,.18)}
+  .sheet{position:absolute;inset:0;background:rgba(6,9,13,.55);display:none;z-index:20}
+  .sheet.on{display:block}
+  .sheet .inner{position:absolute;left:0;right:0;bottom:0;max-height:82%;
+    background:var(--bg);border-radius:22px 22px 0 0;border-top:1px solid var(--stroke);
+    display:flex;flex-direction:column;padding-bottom:env(safe-area-inset-bottom)}
+  .sheet h2{margin:0;padding:18px 20px 10px;font-size:17px}
+  .list{overflow:auto;padding:0 20px 16px}
+  .item{padding:13px 0;border-bottom:1px solid var(--divider);display:flex;align-items:center;gap:10px;cursor:pointer}
+  .item .dot{width:8px;height:8px;border-radius:50%;background:var(--accent);flex:none}
+  .item .t{font-size:15px;font-weight:600;line-height:1.35}
+  .item .s{font-size:11px;color:var(--text2);margin-top:3px}
+  .sheet .close{position:absolute;top:12px;right:16px;width:34px;height:34px;padding:0;
+    border-radius:12px;background:var(--btn-bg);border:1px solid var(--btn-stroke);
+    color:var(--text);display:flex;align-items:center;justify-content:center;cursor:pointer}
+  .empty{padding:26px 20px;color:var(--text3);font-size:13px;line-height:1.7;text-align:center}
+  /* AirTag-style full-screen compass finder overlay */
+  .finder{position:fixed;inset:0;background:var(--overlay);z-index:30;display:flex;
+    flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 16px) 20px calc(env(safe-area-inset-bottom) + 20px);
+    opacity:0;visibility:hidden;pointer-events:none;transition:opacity .2s ease,visibility .2s ease}
+  .finder.on{opacity:1;visibility:visible;pointer-events:auto}
+  .finder:not(.on) *{pointer-events:none}
+  button svg{pointer-events:none}
+  .finder-head{width:100%;display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .finder-head .ft{font-size:18px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .finder-head .fs{font-size:12px;color:var(--text2)}
+  .finder-mid{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;width:100%}
+  #finderCompass{width:224px;height:224px;display:block}
+  .finder-dist{font-size:52px;font-weight:300;color:var(--accent);margin-top:20px;line-height:1}
+  .finder-guide{font-size:18px;font-weight:600;margin-top:8px;text-align:center}
+  .finder-sub{font-size:12px;color:var(--text2);margin-top:4px;text-align:center}
+  .finder-bar{width:100%;display:flex;gap:10px}
+  .finder-bar .btn-sec{flex:1;height:48px;border-radius:16px;background:var(--btn-bg);
+    border:1px solid var(--btn-stroke);color:var(--text);font-size:14px;font-weight:600;
+    display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+  .finder-bar .btn-ok{flex:1.3;height:48px;border-radius:16px;background:var(--accent);
+    color:var(--accent-on);border:0;font-size:15px;font-weight:700;
+    display:flex;align-items:center;justify-content:center;gap:6px;cursor:pointer}
+  .toast{position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);
+    background:var(--pill-bg);border:1px solid var(--pill-stroke);color:var(--text);
+    font-size:13px;padding:10px 16px;border-radius:14px;z-index:40;opacity:0;
+    transition:opacity .18s;max-width:86%;text-align:center;pointer-events:none;box-shadow:var(--shadow)}
+  .toast.on{opacity:1}
+</style>
+</head>
+<body data-theme="dark">
+<canvas id="map"></canvas>
+<div class="top"></div>
+
+<div class="head">
+  <div class="grow">
+    <h1>泊位</h1>
+    <div class="sub" id="subtitle">停车时点一下，回头一键找回</div>
+  </div>
+  <div class="chip" id="chip">定位中…</div>
+  <button class="icon-btn" id="btnTheme" aria-label="切换深浅模式" title="切换外观（跟随系统/深色/浅色）">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+  </button>
+</div>
+
+<div id="hud-left">
+  <div class="pill" id="scale">
+    <div>
+      <div id="scaleTx">—</div>
+      <div class="bar" id="scaleBar" style="width:40px"></div>
+    </div>
+  </div>
+</div>
+
+<div class="ctl">
+  <button id="zin" aria-label="放大">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+  </button>
+  <button id="zout" aria-label="缩小">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14"/></svg>
+  </button>
+  <div class="gap"></div>
+  <button id="locate" aria-label="回到定位">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/></svg>
+  </button>
+</div>
+
+<div class="bottom"></div>
+
+<div class="panel">
+  <div class="card" id="card">
+    <div class="handle" id="handle"></div>
+    <div class="note-row" id="noteRow">
+      <div class="note" id="note">还没有停车记录</div>
+      <div class="summary" id="summary"></div>
+      <div class="chev" id="chev">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg>
+      </div>
+    </div>
+    <div class="card-body" id="cardBody">
+      <div class="row">
+        <div class="left">
+          <div class="dist" id="dist">—</div>
+          <div class="sub2" id="distSub">停好车点下面绿色按钮，位置自动记住</div>
+        </div>
+        <div id="compassWrap" title="点击打开大号找车罗盘">
+          <canvas id="compass" width="258" height="258"></canvas>
+        </div>
+      </div>
+      <div class="hr"></div>
+      <div class="meta-row">
+        <div class="el" id="elapsed"></div>
+        <div class="co" id="coord"></div>
+      </div>
+      <div class="minirow">
+        <button class="mini" id="btnUpdate">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="12" r="5"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/></svg>
+          校准
+        </button>
+        <button class="mini" id="btnNav">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l19-8-8 19-2-8-9-3z"/></svg>
+          导航
+        </button>
+        <button class="mini" id="btnHistory">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+          记录
+        </button>
+      </div>
+    </div>
+  </div>
+  <button class="primary" id="btnMain">
+    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-5.5-7-11a7 7 0 1 1 14 0c0 5.5-7 11-7 11z"/><path d="M10 12V7.5h2.3a2 2 0 0 1 0 4H10"/></svg>
+    <span id="btnMainTxt">停车在此 · 记住车位</span>
+  </button>
+  <div class="bar">
+    <button id="btnCompass">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M16.24 7.76l-2.12 6.36-6.36 2.12 2.12-6.36 6.36-2.12z"/></svg>
+      <span id="btnCompassTxt">开启罗盘</span>
+    </button>
+    <button id="btnExport">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12v7a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-7"/><path d="M16 6l-4-4-4 4"/><path d="M12 2v13"/></svg>
+      导出备份
+    </button>
+  </div>
+</div>
+
+<div class="sheet" id="sheet">
+  <div class="inner">
+    <h2>停车记录</h2>
+    <button class="close" id="sheetClose" aria-label="关闭">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+    <div class="list" id="list"></div>
+  </div>
+</div>
+
+<!-- AirTag-style full-screen compass finder -->
+<div class="finder" id="finder">
+  <div class="finder-head">
+    <div class="grow">
+      <div class="fs">找车罗盘引导</div>
+      <div class="ft" id="finderTitle">我的车</div>
+    </div>
+    <button class="icon-btn" id="finderClose" aria-label="关闭引导">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+    </button>
+  </div>
+  <div class="finder-mid">
+    <canvas id="finderCompass" width="672" height="672"></canvas>
+    <div class="finder-dist" id="finderDist">—</div>
+    <div class="finder-guide" id="finderGuide">转动手机对准绿色指针</div>
+    <div class="finder-sub" id="finderSub"></div>
+  </div>
+  <div class="finder-bar">
+    <button class="btn-sec" id="finderNav">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 11l19-8-8 19-2-8-9-3z"/></svg>
+      地图导航
+    </button>
+    <button class="btn-ok" id="finderFound">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>
+      我找到车了
+    </button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function () {
+  "use strict";
+
+  // ============================================================ theme
+  var KEY_THEME = "parkwhere.theme";
+  var themePref = "system";
+  try { themePref = localStorage.getItem(KEY_THEME) || "system"; } catch (e) {}
+  var darkMq = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
+  var isDark = true;
+
+  function applyTheme() {
+    if (themePref === "dark") { isDark = true; }
+    else if (themePref === "light") { isDark = false; }
+    else { isDark = darkMq ? darkMq.matches : true; }
+    document.body.setAttribute("data-theme", isDark ? "dark" : "light");
+    var meta = document.getElementById("metaTheme");
+    if (meta) { meta.setAttribute("content", isDark ? "#0B0F14" : "#F4F7FA"); }
+    schedule();
+    render();
+  }
+  if (darkMq && darkMq.addEventListener) {
+    darkMq.addEventListener("change", function () { if (themePref === "system") { applyTheme(); } });
+  }
+  document.getElementById("btnTheme").onclick = function () {
+    themePref = themePref === "system" ? "dark" : (themePref === "dark" ? "light" : "system");
+    try { localStorage.setItem(KEY_THEME, themePref); } catch (e) {}
+    applyTheme();
+    toast(themePref === "system" ? "外观：跟随系统" : (themePref === "dark" ? "外观：深色模式" : "外观：浅色模式"));
+  };
+
+  // ============================================================ datum conversions
+  var PI = Math.PI, A = 6378245.0, EE = 0.00669342162296594323;
+
+  function outOfChina(lat, lng) {
+    return lng < 72.004 || lng > 137.8347 || lat < 0.8293 || lat > 55.8271;
+  }
+  function tfLat(x, y) {
+    var r = -100 + 2 * x + 3 * y + 0.2 * y * y + 0.1 * x * y + 0.2 * Math.sqrt(Math.abs(x));
+    r += (20 * Math.sin(6 * x * PI) + 20 * Math.sin(2 * x * PI)) * 2 / 3;
+    r += (20 * Math.sin(y * PI) + 40 * Math.sin(y / 3 * PI)) * 2 / 3;
+    r += (160 * Math.sin(y / 12 * PI) + 320 * Math.sin(y * PI / 30)) * 2 / 3;
+    return r;
+  }
+  function tfLng(x, y) {
+    var r = 300 + x + 2 * y + 0.1 * x * x + 0.1 * x * y + 0.1 * Math.sqrt(Math.abs(x));
+    r += (20 * Math.sin(6 * x * PI) + 20 * Math.sin(2 * x * PI)) * 2 / 3;
+    r += (20 * Math.sin(x * PI) + 40 * Math.sin(x / 3 * PI)) * 2 / 3;
+    r += (150 * Math.sin(x / 12 * PI) + 300 * Math.sin(x / 30 * PI)) * 2 / 3;
+    return r;
+  }
+  function wgs2gcj(lat, lng) {
+    if (outOfChina(lat, lng)) { return [lat, lng]; }
+    var dLat = tfLat(lng - 105, lat - 35), dLng = tfLng(lng - 105, lat - 35);
+    var rad = lat / 180 * PI, magic = Math.sin(rad);
+    magic = 1 - EE * magic * magic;
+    var sq = Math.sqrt(magic);
+    dLat = (dLat * 180) / ((A * (1 - EE)) / (magic * sq) * PI);
+    dLng = (dLng * 180) / (A / sq * Math.cos(rad) * PI);
+    return [lat + dLat, lng + dLng];
+  }
+
+  // ============================================================ geo helpers
+  function dist(aLat, aLng, bLat, bLng) {
+    var R = 6371008.8;
+    var p1 = aLat * PI / 180, p2 = bLat * PI / 180;
+    var dp = (bLat - aLat) * PI / 180, dl = (bLng - aLng) * PI / 180;
+    var x = Math.sin(dp / 2) * Math.sin(dp / 2) +
+            Math.cos(p1) * Math.cos(p2) * Math.sin(dl / 2) * Math.sin(dl / 2);
+    return 2 * R * Math.asin(Math.min(1, Math.sqrt(x)));
+  }
+  function bearing(aLat, aLng, bLat, bLng) {
+    var p1 = aLat * PI / 180, p2 = bLat * PI / 180;
+    var dl = (bLng - aLng) * PI / 180;
+    var y = Math.sin(dl) * Math.cos(p2);
+    var x = Math.cos(p1) * Math.sin(p2) - Math.sin(p1) * Math.cos(p2) * Math.cos(dl);
+    return (Math.atan2(y, x) * 180 / PI + 360) % 360;
+  }
+  function relAngle(b, h) {
+    return ((b - h) % 360 + 540) % 360 - 180;
+  }
+  function relGuidance(b, h) {
+    var d = relAngle(b, h), a = Math.abs(d);
+    if (a <= 15) { return "就在正前方，直走"; }
+    if (a <= 35) { return d > 0 ? "略偏右前方" : "略偏左前方"; }
+    if (a <= 135) { return (d > 0 ? "向右转约 " : "向左转约 ") + (Math.round(a / 5) * 5) + "°"; }
+    return "车在你身后，请转身";
+  }
+  function meters(m) {
+    return m < 1000 ? Math.round(m) + " m" : (m / 1000).toFixed(2) + " km";
+  }
+  function compassWord(b) {
+    var dirs = ["北","东北偏北","东北","东北偏东","东","东南偏东","东南","东南偏南",
+                "南","西南偏南","西南","西南偏西","西","西北偏西","西北","西北偏北"];
+    return dirs[Math.round(((b % 360) + 360) % 360 / 22.5) % 16];
+  }
+  function fmtWhen(t) {
+    var d = new Date(t);
+    function p(n) { return (n < 10 ? "0" : "") + n; }
+    return (d.getMonth() + 1) + "-" + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+  }
+  function elapsed(ms) {
+    var m = Math.max(0, Math.floor(ms / 60000));
+    var d = Math.floor(m / 1440), h = Math.floor((m % 1440) / 60), mm = m % 60;
+    var s = "";
+    if (d > 0) { s += d + " 天 "; }
+    if (d > 0 || h > 0) { s += h + " 小时 "; }
+    return s + mm + " 分钟";
+  }
+
+  // ============================================================ map engine
+  var TILE = 256, MINZ = 3, MAXZ = 18;
+  var DPR = Math.min(window.devicePixelRatio || 1, 3);
+  var LOG2DPR = Math.log(DPR) / Math.LN2;
+
+  var cv = document.getElementById("map");
+  var ctx = cv.getContext("2d");
+  var scaleTx = document.getElementById("scaleTx");
+  var scaleBar = document.getElementById("scaleBar");
+  var W = 0, H = 0;
+
+  var view = { lat: 39.9087, lng: 116.3975, zoom: 15 };
+  var me = null, car = null, heading = null;
+  var cache = {}, failures = 0, loaded = 0, hiRes = false, retryTimer = null;
+
+  function lngToX(lng, z) { return (lng + 180) / 360 * Math.pow(2, z); }
+  function latToY(lat, z) {
+    var r = lat * PI / 180;
+    return (1 - Math.log(Math.tan(r) + 1 / Math.cos(r)) / PI) / 2 * Math.pow(2, z);
+  }
+  function xToLng(x, z) { return x / Math.pow(2, z) * 360 - 180; }
+  function yToLat(y, z) {
+    var n = PI - 2 * PI * y / Math.pow(2, z);
+    return 180 / PI * Math.atan(0.5 * (Math.exp(n) - Math.exp(-n)));
+  }
+  function project(lat, lng) {
+    return [lngToX(lng, view.zoom) * TILE, latToY(lat, view.zoom) * TILE];
+  }
+  function mpp() {
+    return 156543.033928 * Math.cos(view.lat * PI / 180) / Math.pow(2, view.zoom);
+  }
+
+  var SRC_MAX = 18;
+  function tileZoomFor(z) {
+    var base = Math.ceil(z - 1e-9);
+    var hard = Math.min(MAXZ, SRC_MAX);
+    var want = Math.ceil(z + LOG2DPR - 1e-9);
+    return Math.max(1, Math.min(want, Math.min(hard, base + (hiRes ? 1 : 0))));
+  }
+  function tileUrl(x, y, z) {
+    var s = 1 + ((x + y) % 4);
+    return "https://webrd0" + s + ".is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x=" +
+      x + "&y=" + y + "&z=" + z;
+  }
+
+  function peekTile(x, y, z) {
+    if (z < 1) { return null; }
+    var n = Math.pow(2, z);
+    if (y < 0 || y >= n) { return null; }
+    var img = cache[z + "/" + (((x % n) + n) % n) + "/" + y];
+    return img && img.complete && img.naturalWidth > 0 ? img : null;
+  }
+
+  function scheduleRetry() {
+    if (retryTimer) { return; }
+    retryTimer = setTimeout(function () { retryTimer = null; schedule(); }, 2200);
+  }
+
+  function tileFor(x, y, z) {
+    var n = Math.pow(2, z);
+    if (y < 0 || y >= n) { return null; }
+    var wx = ((x % n) + n) % n;
+    var key = z + "/" + wx + "/" + y;
+    var img = cache[key];
+    if (img) { return img; }
+    img = new Image();
+    img.onload = function () { failures = 0; loaded++; schedule(); };
+    // Fixed: backed-off retry instead of 60fps infinite spin loop when offline
+    img.onerror = function () { delete cache[key]; failures++; scheduleRetry(); };
+    img.src = tileUrl(wx, y, z);
+    cache[key] = img;
+    return img;
+  }
+
+  var pruneTick = 0;
+  function pruneCache(z) {
+    if ((++pruneTick & 31) !== 0) { return; }
+    var keys = Object.keys(cache);
+    if (keys.length < 500) { return; }
+    var keepLo = (z - 1) + "/", keepMid = z + "/", keepHi = (z + 1) + "/";
+    for (var i = 0; i < keys.length; i++) {
+      var k = keys[i];
+      if (k.indexOf(keepMid) === 0 || k.indexOf(keepLo) === 0 || k.indexOf(keepHi) === 0) { continue; }
+      delete cache[k];
+    }
+  }
+
+  function ancestorTile(tx, ty, tz) {
+    for (var k = 1; k <= 4; k++) {
+      var z2 = tz - k;
+      if (z2 < 1) { return null; }
+      var span = 1 << k;
+      var px = Math.floor(tx / span), py = Math.floor(ty / span);
+      var img = peekTile(px, py, z2);
+      if (img) {
+        var sub = TILE / span;
+        return { img: img, sx: (tx - px * span) * sub, sy: (ty - py * span) * sub, size: sub };
+      }
+    }
+    return null;
+  }
+
+  var rafPending = false;
+  function schedule() {
+    if (rafPending) { return; }
+    rafPending = true;
+    requestAnimationFrame(function () { rafPending = false; draw(); });
+  }
+
+  function draw() {
+    if (!W || !H) { return; }
+    var tz = tileZoomFor(view.zoom);
+    var scale = Math.pow(2, view.zoom - tz);
+    var tw = TILE * scale;
+    var c = project(view.lat, view.lng);
+    var ox = c[0] - W / 2, oy = c[1] - H / 2;
+    var n = Math.pow(2, tz);
+
+    ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
+
+    var cells = [];
+    var x1 = Math.floor((ox + W) / tw), y1 = Math.floor((oy + H) / tw);
+    for (var ty = Math.floor(oy / tw); ty <= y1; ty++) {
+      if (ty < 0 || ty >= n) { continue; }
+      for (var tx = Math.floor(ox / tw); tx <= x1; tx++) {
+        var px = tx * tw - ox, py = ty * tw - oy;
+        var dx = (px + tw / 2) - W / 2, dy = (py + tw / 2) - H / 2;
+        cells.push({ tx: tx, ty: ty, px: px, py: py, d: dx * dx + dy * dy });
+      }
+    }
+    cells.sort(function (a, b) { return a.d - b.d; });
+
+    var placeholder = isDark ? "#121A23" : "#E8EEF5";
+    var hasFilter = "filter" in ctx;
+
+    for (var i = 0; i < cells.length; i++) {
+      var cell = cells[i], px = cell.px, py = cell.py;
+      var img = tileFor(cell.tx, cell.ty, tz);
+      if (img && img.complete && img.naturalWidth > 0) {
+        if (isDark && hasFilter) {
+          ctx.filter = "invert(92%) hue-rotate(180deg) brightness(0.88) contrast(0.95) saturate(0.82)";
+        }
+        ctx.drawImage(img, px, py, tw + 0.6, tw + 0.6);
+        if (isDark && hasFilter) { ctx.filter = "none"; }
+      } else {
+        var boost = ancestorTile(cell.tx, cell.ty, tz);
+        if (boost) {
+          if (isDark && hasFilter) {
+            ctx.filter = "invert(92%) hue-rotate(180deg) brightness(0.88) contrast(0.95) saturate(0.82)";
+          }
+          ctx.drawImage(boost.img, boost.sx, boost.sy, boost.size, boost.size,
+            px, py, tw + 0.6, tw + 0.6);
+          if (isDark && hasFilter) { ctx.filter = "none"; }
+        } else {
+          if (tz > 1) { tileFor(cell.tx >> 1, cell.ty >> 1, tz - 1); }
+          ctx.fillStyle = placeholder;
+          ctx.fillRect(px, py, tw + 0.6, tw + 0.6);
+        }
+      }
+    }
+
+    drawLink(ox, oy);
+    drawMe(ox, oy);
+    drawCar(ox, oy);
+    pruneCache(tz);
+    updateScale();
+  }
+
+  var SCALES = [5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000];
+  function updateScale() {
+    var m = mpp(), target = m * 68, pick = SCALES[SCALES.length - 1];
+    for (var i = 0; i < SCALES.length; i++) { if (SCALES[i] >= target) { pick = SCALES[i]; break; } }
+    scaleBar.style.width = Math.max(24, Math.min(110, Math.round(pick / m))) + "px";
+    scaleTx.textContent = pick >= 1000 ? (pick / 1000) + " 公里" : pick + " 米";
+  }
+
+  function screenOf(lat, lng, ox, oy) {
+    var p = project(lat, lng);
+    return [p[0] - ox, p[1] - oy];
+  }
+
+  function drawLink(ox, oy) {
+    if (!me || !car) { return; }
+    var p1 = screenOf(me.lat, me.lng, ox, oy);
+    var p2 = screenOf(car.lat, car.lng, ox, oy);
+    if (Math.abs(p1[0] - p2[0]) + Math.abs(p1[1] - p2[1]) < 26) { return; }
+    ctx.save();
+    ctx.setLineDash([7, 7]);
+    ctx.lineWidth = 2.2;
+    ctx.strokeStyle = isDark ? "rgba(61,220,151,.65)" : "rgba(15,169,104,.7)";
+    ctx.beginPath();
+    ctx.moveTo(p1[0], p1[1]);
+    ctx.lineTo(p2[0], p2[1]);
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  function drawMe(ox, oy) {
+    if (!me) { return; }
+    var s = screenOf(me.lat, me.lng, ox, oy);
+    var x = s[0], y = s[1];
+    if (x < -240 || y < -240 || x > W + 240 || y > H + 240) { return; }
+    var accPx = (me.acc > 0 ? me.acc : 0) / mpp();
+    if (accPx > 8) {
+      ctx.beginPath();
+      ctx.arc(x, y, Math.min(accPx, 3000), 0, PI * 2);
+      ctx.fillStyle = "rgba(76,141,255,.12)";
+      ctx.fill();
+      ctx.strokeStyle = "rgba(76,141,255,.35)";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+    }
+    if (heading !== null) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(heading * PI / 180);
+      var g = ctx.createLinearGradient(0, 0, 0, -54);
+      g.addColorStop(0, "rgba(76,141,255,.58)");
+      g.addColorStop(1, "rgba(76,141,255,0)");
+      ctx.beginPath();
+      ctx.moveTo(0, 0);
+      ctx.arc(0, 0, 54, -PI / 2 - 0.42, -PI / 2 + 0.42);
+      ctx.closePath();
+      ctx.fillStyle = g;
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.beginPath(); ctx.arc(x, y, 10, 0, PI * 2);
+    ctx.fillStyle = "rgba(76,141,255,.22)"; ctx.fill();
+    ctx.beginPath(); ctx.arc(x, y, 6.5, 0, PI * 2);
+    ctx.fillStyle = "#4C8DFF"; ctx.fill();
+    ctx.lineWidth = 2.5; ctx.strokeStyle = "#FFFFFF"; ctx.stroke();
+  }
+
+  function drawCar(ox, oy) {
+    if (!car) { return; }
+    var s = screenOf(car.lat, car.lng, ox, oy);
+    var x = s[0], y = s[1];
+    if (x < -160 || y < -200 || x > W + 160 || y > H + 120) { return; }
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.beginPath();
+    ctx.ellipse(0, 2, 11, 4.5, 0, 0, PI * 2);
+    ctx.fillStyle = "rgba(0,0,0,.35)"; ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    ctx.bezierCurveTo(-15, -20, -16, -42, 0, -42);
+    ctx.bezierCurveTo(16, -42, 15, -20, 0, 0);
+    ctx.closePath();
+    var g = ctx.createLinearGradient(0, -42, 0, 0);
+    g.addColorStop(0, "#5BF0B4"); g.addColorStop(1, "#2BC98A");
+    ctx.fillStyle = g; ctx.fill();
+    ctx.lineWidth = 2; ctx.strokeStyle = "rgba(4,26,20,.85)"; ctx.stroke();
+    ctx.beginPath(); ctx.arc(0, -28, 9.5, 0, PI * 2);
+    ctx.fillStyle = "#062018"; ctx.fill();
+    ctx.fillStyle = "#5BF0B4";
+    ctx.font = "bold 12px -apple-system,sans-serif";
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText("P", 0, -27.5);
+    ctx.restore();
+  }
+
+  // ============================================================ camera
+  var anim = null;
+  function animateTo(lat, lng, zoom, dur) {
+    var from = { lat: view.lat, lng: view.lng, zoom: view.zoom };
+    var dLng = lng - from.lng;
+    if (dLng > 180) { from.lng += 360; }
+    if (dLng < -180) { from.lng -= 360; }
+    anim = { from: from, to: { lat: lat, lng: lng, zoom: Math.max(MINZ, Math.min(MAXZ, zoom)) },
+             t0: performance.now(), dur: dur || 420 };
+    tickAnim();
+  }
+  function tickAnim() {
+    if (!anim) { return; }
+    var p = Math.min(1, (performance.now() - anim.t0) / anim.dur);
+    var e = p < 0.5 ? 2 * p * p : 1 - Math.pow(-2 * p + 2, 2) / 2;
+    view.lat = anim.from.lat + (anim.to.lat - anim.from.lat) * e;
+    view.lng = anim.from.lng + (anim.to.lng - anim.from.lng) * e;
+    view.zoom = anim.from.zoom + (anim.to.zoom - anim.from.zoom) * e;
+    draw();
+    if (p < 1) { requestAnimationFrame(tickAnim); } else { anim = null; }
+  }
+  function zoomAround(newZoom, ax, ay) {
+    newZoom = Math.max(MINZ, Math.min(MAXZ, newZoom));
+    if (newZoom === view.zoom) { return; }
+    // Fixed: default anchor to viewport centre when called from +/- buttons
+    if (ax === undefined || ay === undefined) { ax = W / 2; ay = H / 2; }
+    var c = project(view.lat, view.lng);
+    var aLat = yToLat((c[1] - H / 2 + ay) / TILE, view.zoom);
+    var aLng = xToLng((c[0] - W / 2 + ax) / TILE, view.zoom);
+    view.zoom = newZoom;
+    var p = project(aLat, aLng);
+    view.lng = xToLng((p[0] - (ax - W / 2)) / TILE, view.zoom);
+    view.lat = Math.max(-85, Math.min(85, yToLat((p[1] - (ay - H / 2)) / TILE, view.zoom)));
+    schedule();
+  }
+
+  // ============================================================ card collapse & gestures
+  var cardEl = document.getElementById("card");
+  var cardCollapsed = false, collapsedByMap = false, expandTimer = null;
+  function setCollapsed(v) {
+    if (!activeSpot()) { v = false; }
+    cardCollapsed = !!v;
+    cardEl.classList.toggle("collapsed", cardCollapsed);
+  }
+  function scheduleBounceBack() {
+    clearTimeout(expandTimer);
+    if (!collapsedByMap) { return; }
+    expandTimer = setTimeout(function () {
+      if (collapsedByMap && cardCollapsed) {
+        collapsedByMap = false;
+        setCollapsed(false);
+      }
+    }, 280);
+  }
+  document.getElementById("handle").onclick = function () {
+    clearTimeout(expandTimer); collapsedByMap = false; setCollapsed(!cardCollapsed);
+  };
+  document.getElementById("noteRow").onclick = function () {
+    clearTimeout(expandTimer); collapsedByMap = false; setCollapsed(!cardCollapsed);
+  };
+
+  var mode = null, last = null, pinch = null, inertia = null, samples = [];
+  var startPt = null, startAt = 0, moved = false, collapsedOnDrag = false;
+
+  function panBy(dx, dy) {
+    var c = project(view.lat, view.lng);
+    view.lng = xToLng((c[0] - dx) / TILE, view.zoom);
+    view.lat = Math.max(-85, Math.min(85, yToLat((c[1] - dy) / TILE, view.zoom)));
+    schedule();
+  }
+  function cancelInertia() {
+    if (inertia) { cancelAnimationFrame(inertia); inertia = null; }
+    anim = null;
+  }
+  function startInertia(vx, vy) {
+    if (Math.sqrt(vx * vx + vy * vy) < 0.12) { return; }
+    function step() {
+      vx *= 0.93; vy *= 0.93;
+      if (Math.abs(vx) < 0.05 && Math.abs(vy) < 0.05) { inertia = null; return; }
+      panBy(vx * 16, vy * 16);
+      inertia = requestAnimationFrame(step);
+    }
+    inertia = requestAnimationFrame(step);
+  }
+
+  cv.addEventListener("touchstart", function (e) {
+    cancelInertia();
+    clearTimeout(expandTimer);
+    if (e.touches.length === 1) {
+      mode = "pan";
+      last = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      startPt = last; startAt = performance.now(); moved = false; collapsedOnDrag = false;
+      samples = [[startAt, last.x, last.y]];
+      return;
+    }
+    if (e.touches.length >= 2) {
+      mode = "pinch"; moved = true;
+      if (!collapsedOnDrag) {
+        collapsedOnDrag = true;
+        if (!cardCollapsed && activeSpot()) { collapsedByMap = true; setCollapsed(true); }
+      }
+      var a = e.touches[0], b = e.touches[1];
+      pinch = {
+        d: Math.max(1, Math.sqrt(Math.pow(a.clientX - b.clientX, 2) + Math.pow(a.clientY - b.clientY, 2))),
+        z: view.zoom,
+        mid: { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 }
+      };
+    }
+  }, { passive: true });
+
+  cv.addEventListener("touchmove", function (e) {
+    if (mode === "pinch" && e.touches.length >= 2 && pinch) {
+      var a = e.touches[0], b = e.touches[1];
+      var d = Math.max(1, Math.sqrt(Math.pow(a.clientX - b.clientX, 2) + Math.pow(a.clientY - b.clientY, 2)));
+      var mid = { x: (a.clientX + b.clientX) / 2, y: (a.clientY + b.clientY) / 2 };
+      zoomAround(pinch.z + Math.log(d / pinch.d) / Math.LN2, mid.x, mid.y);
+      panBy(mid.x - pinch.mid.x, mid.y - pinch.mid.y);
+      pinch.mid = mid;
+      return;
+    }
+    if (mode !== "pan" || e.touches.length !== 1) { return; }
+    var p = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+    if (Math.abs(p.x - last.x) + Math.abs(p.y - last.y) > 4) { moved = true; }
+    if (!collapsedOnDrag && startPt && Math.hypot(p.x - startPt.x, p.y - startPt.y) > 24) {
+      collapsedOnDrag = true;
+      if (!cardCollapsed && activeSpot()) { collapsedByMap = true; setCollapsed(true); }
+    }
+    panBy(p.x - last.x, p.y - last.y);
+    last = p;
+    samples.push([performance.now(), p.x, p.y]);
+    if (samples.length > 6) { samples.shift(); }
+  }, { passive: true });
+
+  function endTouch(e) {
+    if (e.touches.length === 1) {
+      mode = "pan";
+      last = { x: e.touches[0].clientX, y: e.touches[0].clientY };
+      samples = [];
+      return;
+    }
+    if (e.touches.length === 0) {
+      if (!moved && mode === "pan" && (performance.now() - startAt) < 280 && activeSpot()) {
+        clearTimeout(expandTimer); collapsedByMap = false; setCollapsed(!cardCollapsed);
+      } else if (mode === "pan" && samples.length >= 2) {
+        var f = samples[0], l = samples[samples.length - 1];
+        var dt = Math.max(1, l[0] - f[0]);
+        startInertia((l[1] - f[1]) / dt, (l[2] - f[2]) / dt);
+      }
+      if (collapsedOnDrag) { scheduleBounceBack(); }
+      mode = null; pinch = null; samples = [];
+    }
+  }
+  cv.addEventListener("touchend", endTouch, { passive: true });
+  cv.addEventListener("touchcancel", function () {
+    if (collapsedOnDrag) { scheduleBounceBack(); }
+    mode = null; pinch = null;
+  }, { passive: true });
+
+  // Desktop preview support
+  var mDown = null;
+  cv.addEventListener("mousedown", function (e) { cancelInertia(); mDown = { x: e.clientX, y: e.clientY }; });
+  window.addEventListener("mousemove", function (e) {
+    if (!mDown) { return; }
+    panBy(e.clientX - mDown.x, e.clientY - mDown.y);
+    mDown = { x: e.clientX, y: e.clientY };
+  });
+  window.addEventListener("mouseup", function () { mDown = null; });
+  window.addEventListener("wheel", function (e) {
+    e.preventDefault();
+    zoomAround(view.zoom - e.deltaY * 0.0022, e.clientX, e.clientY);
+  }, { passive: false });
+
+  document.getElementById("zin").onclick = function () { zoomAround(view.zoom + 1); };
+  document.getElementById("zout").onclick = function () { zoomAround(view.zoom - 1); };
+  document.getElementById("locate").onclick = function () {
+    var p = me || car;
+    if (p) { animateTo(p.lat, p.lng, Math.max(view.zoom, 16), 380); }
+  };
+
+  function resize() {
+    W = cv.clientWidth;
+    H = cv.clientHeight;
+    cv.width = Math.round(W * DPR);
+    cv.height = Math.round(H * DPR);
+    draw();
+  }
+  window.addEventListener("resize", resize);
+  window.addEventListener("orientationchange", function () { setTimeout(resize, 150); });
+
+  // ============================================================ storage
+  var KEY_SPOTS = "parkwhere.spots", KEY_ACTIVE = "parkwhere.active";
+
+  function loadSpots() {
+    try {
+      var raw = localStorage.getItem(KEY_SPOTS);
+      var arr = raw ? JSON.parse(raw) : [];
+      return Array.isArray(arr) ? arr : [];
+    } catch (e) { return []; }
+  }
+  function saveSpots(list) {
+    try { localStorage.setItem(KEY_SPOTS, JSON.stringify(list)); } catch (e) {}
+  }
+  var spots = loadSpots();
+  var activeId = null;
+  try { activeId = localStorage.getItem(KEY_ACTIVE); } catch (e) {}
+
+  function activeSpot() {
+    if (!activeId) { return null; }
+    for (var i = 0; i < spots.length; i++) {
+      if (spots[i].id === activeId) { return spots[i]; }
+    }
+    return null;
+  }
+  function setActive(id) {
+    activeId = id;
+    try {
+      if (id) { localStorage.setItem(KEY_ACTIVE, id); } else { localStorage.removeItem(KEY_ACTIVE); }
+    } catch (e) {}
+  }
+
+  // ============================================================ UI refs
+  var elNote = document.getElementById("note");
+  var elSummary = document.getElementById("summary");
+  var elDist = document.getElementById("dist");
+  var elSub = document.getElementById("distSub");
+  var elElapsed = document.getElementById("elapsed");
+  var elCoord = document.getElementById("coord");
+  var elChip = document.getElementById("chip");
+  var elSubtitle = document.getElementById("subtitle");
+  var btnMain = document.getElementById("btnMain");
+  var btnMainTxt = document.getElementById("btnMainTxt");
+  var btnUpdate = document.getElementById("btnUpdate");
+  var btnNav = document.getElementById("btnNav");
+  var sheet = document.getElementById("sheet");
+  var listEl = document.getElementById("list");
+  var toastEl = document.getElementById("toast");
+  var finderEl = document.getElementById("finder");
+  var finderTitle = document.getElementById("finderTitle");
+  var finderDist = document.getElementById("finderDist");
+  var finderGuide = document.getElementById("finderGuide");
+  var finderSub = document.getElementById("finderSub");
+
+  var toastTimer = null;
+  function toast(msg) {
+    toastEl.textContent = msg;
+    toastEl.classList.add("on");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toastEl.classList.remove("on"); }, 2600);
+  }
+
+  function fmtCoord(lat, lng, acc) {
+    var s = lat.toFixed(5) + ", " + lng.toFixed(5);
+    if (acc > 0) { s += " ±" + Math.round(acc) + "m"; }
+    return s;
+  }
+
+  var lastDistance = -1;
+  var focusedOnce = false;
+
+  function render() {
+    var a = activeSpot();
+
+    if (me) {
+      var acc = Math.round(me.acc);
+      elChip.textContent = acc <= 50 ? "± " + acc + " m" : "弱 ± " + acc + " m";
+    } else {
+      elChip.textContent = "定位中…";
+    }
+
+    if (!a) {
+      elNote.textContent = "还没有停车记录";
+      elSummary.textContent = "";
+      setCollapsed(false);
+      elDist.textContent = "—";
+      elSub.textContent = "停好车点下面绿色按钮，位置自动记住";
+      elElapsed.textContent = "";
+      elCoord.textContent = me ? fmtCoord(me.wLat, me.wLng, me.acc) : "等待定位…";
+      btnMainTxt.textContent = "停车在此 · 记住车位";
+      btnUpdate.disabled = true;
+      btnNav.disabled = true;
+      elSubtitle.textContent = "停车时点一下，回头一键找回";
+      lastDistance = -1;
+      drawCompass(compassCv, 86, null, heading);
+      return;
+    }
+
+    var aWLat = a.wLat !== undefined ? a.wLat : a.lat;
+    var aWLng = a.wLng !== undefined ? a.wLng : a.lng;
+    elNote.textContent = a.note || "我的车";
+    finderTitle.textContent = a.note || "我的车";
+    elElapsed.textContent = "已停 " + elapsed(Date.now() - a.time) + " · " + fmtWhen(a.time);
+    elCoord.textContent = fmtCoord(aWLat, aWLng, a.acc);
+    btnUpdate.disabled = false;
+    btnNav.disabled = false;
+
+    if (me) {
+      var d = dist(me.wLat, me.wLng, aWLat, aWLng);
+      var b = bearing(me.wLat, me.wLng, aWLat, aWLng);
+      lastDistance = d;
+      var dStr = meters(d), dir = compassWord(b);
+      elDist.textContent = dStr;
+      finderDist.textContent = dStr;
+      elSummary.textContent = dStr + " · " + dir;
+      if (heading !== null) {
+        var rel = relGuidance(b, heading);
+        elSub.textContent = rel + " · 车在" + dir + "方向";
+        finderGuide.textContent = rel;
+        finderSub.textContent = "车在你的" + dir + "方向 · 精度 ±" + Math.round(me.acc) + " m";
+      } else {
+        elSub.textContent = "车在你的" + dir + "方向 · 点罗盘大屏找车";
+        finderGuide.textContent = "车在你的" + dir + "方向";
+        finderSub.textContent = "点下方「开启罗盘」获取实时方向指引";
+      }
+      drawCompass(compassCv, 86, b, heading);
+      if (finderEl.classList.contains("on")) {
+        drawCompass(finderCv, 224, b, heading);
+      }
+      elSubtitle.textContent = d < 40 ? "就在车附近了" : "走开 " + dStr;
+    } else {
+      lastDistance = -1;
+      elDist.textContent = "—";
+      finderDist.textContent = "—";
+      elSummary.textContent = "—";
+      elSub.textContent = "正在定位，拿到坐标后显示距离和方向";
+      drawCompass(compassCv, 86, null, heading);
+    }
+
+    if (lastDistance >= 0 && lastDistance < 40) {
+      btnMainTxt.textContent = "我找到车了";
+    } else {
+      btnMainTxt.textContent = "找车导航";
+    }
+  }
+
+  // ============================================================ compass
+  var compassCv = document.getElementById("compass");
+  var finderCv = document.getElementById("finderCompass");
+
+  function drawCompass(canvasEl, S, carBearing, head) {
+    var cctx = canvasEl.getContext("2d");
+    var cdp = Math.min(window.devicePixelRatio || 1, 3);
+    if (canvasEl.width !== Math.round(S * cdp)) {
+      canvasEl.width = Math.round(S * cdp);
+      canvasEl.height = Math.round(S * cdp);
+    }
+    cctx.setTransform(cdp, 0, 0, cdp, 0, 0);
+    cctx.clearRect(0, 0, S, S);
+    var cx = S / 2, cy = S / 2, r = S / 2 - 2.5;
+    var large = S > 140;
+    var aligned = carBearing !== null && head !== null && Math.abs(relAngle(carBearing, head)) <= 15;
+    var accent = isDark ? "#3DDC97" : "#0FA968";
+
+    if (aligned) {
+      cctx.beginPath(); cctx.arc(cx, cy, r, 0, PI * 2);
+      cctx.lineWidth = large ? 6 : 3.5;
+      cctx.strokeStyle = isDark ? "rgba(61,220,151,.35)" : "rgba(15,169,104,.28)";
+      cctx.stroke();
+    }
+
+    var g = cctx.createRadialGradient(cx, cy - r * 0.35, r * 0.1, cx, cy, r * 1.25);
+    g.addColorStop(0, isDark ? "#222C38" : "#FFFFFF");
+    g.addColorStop(1, isDark ? "#11161D" : "#E9EFF6");
+    cctx.beginPath(); cctx.arc(cx, cy, r, 0, PI * 2); cctx.fillStyle = g; cctx.fill();
+    cctx.lineWidth = aligned ? 2 : 1.1;
+    cctx.strokeStyle = aligned ? accent : (isDark ? "rgba(255,255,255,.2)" : "rgba(15,23,42,.15)");
+    cctx.stroke();
+
+    var rot = head === null ? 0 : -head;
+    cctx.save();
+    cctx.translate(cx, cy);
+    cctx.rotate(rot * PI / 180);
+    for (var i = 0; i < 72; i++) {
+      var deg = i * 5, major = i % 6 === 0, cardinal = i % 18 === 0;
+      var outer = r - (large ? 8 : 5), len = cardinal ? (large ? 12 : 8) : (major ? (large ? 8 : 6) : 3.5);
+      var rad = deg * PI / 180;
+      cctx.beginPath();
+      cctx.moveTo(Math.sin(rad) * outer, -Math.cos(rad) * outer);
+      cctx.lineTo(Math.sin(rad) * (outer - len), -Math.cos(rad) * (outer - len));
+      cctx.lineWidth = cardinal ? (large ? 2.4 : 2) : (major ? 1.4 : 1);
+      cctx.strokeStyle = isDark
+        ? (cardinal ? "rgba(234,243,255,.8)" : (major ? "rgba(234,243,255,.47)" : "rgba(234,243,255,.24)"))
+        : (cardinal ? "rgba(15,23,42,.78)" : (major ? "rgba(15,23,42,.42)" : "rgba(15,23,42,.18)"));
+      cctx.stroke();
+    }
+    var letterCol = isDark ? "rgba(234,243,255,.65)" : "rgba(51,65,85,.72)";
+    var labels = [["N", 0, accent], ["E", 90, letterCol], ["S", 180, letterCol], ["W", 270, letterCol]];
+    cctx.font = "bold " + (large ? 14 : 9.5) + "px -apple-system,sans-serif";
+    cctx.textAlign = "center"; cctx.textBaseline = "middle";
+    for (var j = 0; j < labels.length; j++) {
+      var lr = labels[j][1] * PI / 180;
+      cctx.fillStyle = labels[j][2];
+      cctx.fillText(labels[j][0], Math.sin(lr) * (r - (large ? 28 : 18)), -Math.cos(lr) * (r - (large ? 28 : 18)));
+    }
+    cctx.restore();
+
+    if (carBearing !== null) {
+      cctx.save();
+      cctx.translate(cx, cy);
+      cctx.rotate((carBearing - (head === null ? 0 : head)) * PI / 180);
+      var tipY = -r * (large ? 0.62 : 0.66), tailY = large ? 10 : 2, halfW = large ? 16 : 6.5;
+      cctx.beginPath();
+      cctx.moveTo(0, tipY);
+      cctx.lineTo(halfW, tailY);
+      cctx.lineTo(0, tailY - (large ? 10 : 4));
+      cctx.lineTo(-halfW, tailY);
+      cctx.closePath();
+      var lg = cctx.createLinearGradient(0, tipY, 0, tailY);
+      lg.addColorStop(0, aligned ? "#8CFFCE" : "#7BF0BF");
+      lg.addColorStop(1, isDark ? "#2BC98A" : "#0FA968");
+      cctx.fillStyle = lg; cctx.fill();
+      cctx.lineWidth = large ? 1.5 : 1;
+      cctx.strokeStyle = isDark ? "rgba(6,32,24,.8)" : "rgba(6,78,59,.55)";
+      cctx.stroke();
+      cctx.restore();
+    }
+
+    cctx.beginPath(); cctx.arc(cx, cy, large ? 9 : 5.5, 0, PI * 2);
+    cctx.fillStyle = isDark ? "#0E141B" : "#FFFFFF"; cctx.fill();
+    cctx.beginPath(); cctx.arc(cx, cy, large ? 5 : 3.2, 0, PI * 2);
+    cctx.fillStyle = accent; cctx.fill();
+  }
+
+  var compassOn = false;
+  function enableCompass() {
+    if (compassOn) { toast("罗盘已经在运行了"); return; }
+    function attach() {
+      if (compassOn) { return; }
+      window.addEventListener("deviceorientationabsolute", onOrient, true);
+      window.addEventListener("deviceorientation", onOrient, true);
+      compassOn = true;
+      document.getElementById("btnCompassTxt").textContent = "罗盘已开";
+      toast("罗盘已开启 · 转动手机看指针");
+    }
+    function onOrient(e) {
+      var h = null;
+      if (typeof e.webkitCompassHeading === "number") { h = e.webkitCompassHeading; }
+      else if (typeof e.alpha === "number") { h = (360 - e.alpha) % 360; }
+      if (h === null || isNaN(h)) { return; }
+      heading = h;
+      render();
+    }
+    if (typeof DeviceOrientationEvent !== "undefined" &&
+        typeof DeviceOrientationEvent.requestPermission === "function") {
+      DeviceOrientationEvent.requestPermission().then(function (state) {
+        if (state === "granted") { attach(); } else { toast("罗盘权限被拒绝"); }
+      }).catch(function () { toast("罗盘权限被拒绝"); });
+    } else if (typeof DeviceOrientationEvent !== "undefined") {
+      attach();
+    } else {
+      toast("这台设备没有方向传感器");
+    }
+  }
+  document.getElementById("btnCompass").onclick = enableCompass;
+
+  // Finder overlay open/close
+  document.getElementById("compassWrap").onclick = function () {
+    if (!activeSpot()) { toast("先记录一个车位，才能开启罗盘找车"); return; }
+    finderEl.classList.add("on");
+    render();
+  };
+  document.getElementById("finderClose").onclick = function () { finderEl.classList.remove("on"); };
+  document.getElementById("finderNav").onclick = navigate;
+  document.getElementById("finderFound").onclick = function () {
+    finderEl.classList.remove("on");
+    markFound();
+  };
+
+  // ============================================================ geolocation
+  function startGeo() {
+    if (!navigator.geolocation) { toast("浏览器不支持定位"); return; }
+    navigator.geolocation.watchPosition(function (pos) {
+      var g = wgs2gcj(pos.coords.latitude, pos.coords.longitude);
+      me = { lat: g[0], lng: g[1], wLat: pos.coords.latitude, wLng: pos.coords.longitude,
+             acc: pos.coords.accuracy || 0 };
+      if (!focusedOnce) {
+        focusedOnce = true;
+        if (!activeSpot()) { animateTo(me.lat, me.lng, 16, 480); }
+      }
+      schedule();
+      render();
+    }, function (err) {
+      elChip.textContent = "定位失败";
+      toast("定位失败：" + (err && err.message ? err.message : "请允许位置权限"));
+    }, { enableHighAccuracy: true, maximumAge: 2000, timeout: 15000 });
+  }
+
+  // ============================================================ actions
+  function newId() {
+    return "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
+  }
+  function geocodeLabel(lat, lng) {
+    return lat.toFixed(4) + ", " + lng.toFixed(4) + " 附近";
+  }
+
+  function recordHere() {
+    if (!me) { toast("还没拿到定位，等两秒再点一次"); return; }
+    var spot = {
+      id: newId(),
+      lat: me.lat, lng: me.lng,
+      wLat: me.wLat, wLng: me.wLng,
+      acc: me.acc,
+      note: geocodeLabel(me.wLat, me.wLng),
+      time: Date.now()
+    };
+    spots.unshift(spot);
+    if (spots.length > 60) { spots.pop(); }
+    saveSpots(spots);
+    setActive(spot.id);
+    car = { lat: spot.lat, lng: spot.lng };
+    setCollapsed(false);
+    schedule(); // Fixed: redraw pin immediately
+    render();
+    toast(me.acc > 30 ? "已记住 · 精度一般，可点「校准」修正" : "已记住这里");
+  }
+
+  function markFound() {
+    toast("已找到车 · 记录保留在「记录」里");
+    setActive(null);
+    car = null;
+    saveSpots(spots);
+    schedule();
+    render();
+  }
+
+  function updateToHere() {
+    var a = activeSpot();
+    if (!a) { toast("还没有停车记录"); return; }
+    if (!me) { toast("还没拿到定位"); return; }
+    var aWLat = a.wLat !== undefined ? a.wLat : a.lat;
+    var aWLng = a.wLng !== undefined ? a.wLng : a.lng;
+    var moved = dist(me.wLat, me.wLng, aWLat, aWLng);
+    if (moved < 3) { toast("位置已经很准了（偏差 " + meters(moved) + "）"); return; }
+    a.lat = me.lat; a.lng = me.lng;
+    a.wLat = me.wLat; a.wLng = me.wLng;
+    a.acc = me.acc; a.time = Date.now();
+    saveSpots(spots);
+    car = { lat: a.lat, lng: a.lng };
+    schedule();
+    render();
+    toast("车位已更新（修正了 " + meters(moved) + "）");
+  }
+
+  function navigate() {
+    var a = activeSpot();
+    if (!a) { toast("还没有停车记录"); return; }
+    var wLat = a.wLat !== undefined ? a.wLat : a.lat;
+    var wLng = a.wLng !== undefined ? a.wLng : a.lng;
+    var amap = "https://uri.amap.com/marker?position=" + wLng.toFixed(6) + "," + wLat.toFixed(6) +
+      "&name=" + encodeURIComponent(a.note || "我的车") + "&src=parkwhere&coordinate=wgs84&callnative=1";
+    var apple = "https://maps.apple.com/?daddr=" + wLat.toFixed(6) + "," + wLng.toFixed(6) +
+      "&q=" + encodeURIComponent(a.note || "我的车");
+    if (/iPhone|iPad|iPod/.test(navigator.userAgent)) {
+      window.location.href = apple;
+      setTimeout(function () { window.open(amap, "_blank"); }, 700);
+    } else {
+      window.open(amap, "_blank");
+    }
+  }
+
+  // Export WGS-84 in lat/lng so Android Backup.importJson reads exact coordinates
+  function exportBackup() {
+    var normalized = spots.map(function (s) {
+      return {
+        id: s.id,
+        lat: s.wLat !== undefined ? s.wLat : s.lat,
+        lng: s.wLng !== undefined ? s.wLng : s.lng,
+        acc: s.acc || 0,
+        note: s.note || "",
+        time: s.time || 0,
+        guard: false,
+        remindAt: 0,
+        photo: false,
+        noteAuto: false
+      };
+    });
+    var payload = { app: "parkwhere", format: 1, exportedAt: Date.now(), spots: normalized, trips: [] };
+    var blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+    var url = URL.createObjectURL(blob);
+    var a = document.createElement("a");
+    a.href = url;
+    a.download = "parkwhere-" + new Date().toISOString().slice(0, 16).replace(/[:T]/g, "") + ".json";
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+    setTimeout(function () { URL.revokeObjectURL(url); }, 4000);
+    toast("备份已导出（" + spots.length + " 条记录，兼容 Android 导入）");
+  }
+
+  function openSheet() {
+    listEl.innerHTML = "";
+    if (!spots.length) {
+      listEl.innerHTML = '<div class="empty">还没有停车记录。<br>在主界面停好车点一下绿色按钮即可。</div>';
+    } else {
+      spots.forEach(function (s) {
+        var d = document.createElement("div");
+        d.className = "item";
+        var isCur = s.id === activeId;
+        var meta = fmtWhen(s.time) + (isCur ? " · 当前车位" : "");
+        d.innerHTML = (isCur ? '<div class="dot"></div>' : '') + '<div><div class="t"></div><div class="s"></div></div>';
+        d.querySelector(".t").textContent = s.note || "我的车";
+        d.querySelector(".s").textContent = meta;
+        d.onclick = function () {
+          setActive(s.id);
+          car = { lat: s.lat, lng: s.lng };
+          saveSpots(spots);
+          render();
+          if (car) { animateTo(car.lat, car.lng, 16, 420); }
+          closeSheet();
+          toast("已设为当前车位");
+        };
+        listEl.appendChild(d);
+      });
+    }
+    sheet.classList.add("on");
+  }
+  function closeSheet() { sheet.classList.remove("on"); }
+
+  document.getElementById("btnHistory").onclick = openSheet;
+  document.getElementById("sheetClose").onclick = closeSheet;
+  sheet.onclick = function (e) { if (e.target === sheet) { closeSheet(); } };
+  btnNav.onclick = navigate;
+  btnUpdate.onclick = updateToHere;
+  document.getElementById("btnExport").onclick = exportBackup;
+  btnMain.onclick = function () {
+    var a = activeSpot();
+    if (!a) { recordHere(); return; }
+    if (lastDistance >= 0 && lastDistance < 40) { markFound(); return; }
+    navigate();
+  };
+
+  // ============================================================ foreground reminder
+  var lastNotifyAt = 0;
+  setInterval(function () {
+    var a = activeSpot();
+    if (!a || !me || document.hidden) { return; }
+    var aWLat = a.wLat !== undefined ? a.wLat : a.lat;
+    var aWLng = a.wLng !== undefined ? a.wLng : a.lng;
+    var d = dist(me.wLat, me.wLng, aWLat, aWLng);
+    if (d < 250) { return; }
+    if (Date.now() - lastNotifyAt < 10 * 60 * 1000) { return; }
+    lastNotifyAt = Date.now();
+    if ("Notification" in window && Notification.permission === "granted") {
+      try {
+        new Notification("车停在「" + (a.note || "我的车") + "」", {
+          body: "你已走开 " + meters(d) + "，打开泊位看回去的路",
+          icon: "icon-192.png"
+        });
+      } catch (e) {}
+    } else {
+      toast("已走开 " + meters(d) + " · 车在" + compassWord(bearing(me.wLat, me.wLng, aWLat, aWLng)) + "方向");
+    }
+  }, 15000);
+
+  // ============================================================ boot
+  applyTheme();
+  resize();
+  (function initCar() {
+    var a = activeSpot();
+    if (a) {
+      car = { lat: a.lat, lng: a.lng };
+      view.lat = a.lat; view.lng = a.lng; view.zoom = 16;
+      schedule();
+    }
+  })();
+  render();
+  startGeo();
+  setTimeout(function () { hiRes = true; schedule(); }, 900);
+  setInterval(render, 1000);
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,170 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>map preview harness</title>
+<style>
+  html,body{margin:0;padding:0;background:#0B0F14}
+  #phone{position:relative;width:412px;height:915px;overflow:hidden}
+  iframe{width:412px;height:915px;border:0;display:block}
+  .top{position:absolute;left:0;top:0;width:100%;height:132px;
+       background:linear-gradient(180deg,rgba(11,15,20,.94),rgba(11,15,20,0));pointer-events:none}
+  .title{position:absolute;left:20px;top:18px;font:600 22px -apple-system,sans-serif;
+         color:#F2F6FA;letter-spacing:.4px}
+  .sub{position:absolute;left:20px;top:50px;font:11px -apple-system,sans-serif;color:#A7B4C4}
+  .chip{position:absolute;right:64px;top:24px;font:11px -apple-system,sans-serif;color:#F2F6FA;
+        background:rgba(232,246,255,.12);border:1px solid rgba(232,246,255,.2);
+        border-radius:14px;padding:5px 12px}
+  .gear{position:absolute;right:16px;top:22px;width:44px;height:44px;border-radius:14px;
+        background:rgba(24,32,42,.9);border:1px solid rgba(255,255,255,.14);color:#A7B4C4;
+        font:16px/44px -apple-system,sans-serif;text-align:center}
+  .bottom{position:absolute;left:0;right:0;bottom:0;height:360px;
+          background:linear-gradient(180deg,rgba(11,15,20,0),rgba(11,15,20,.78));pointer-events:none}
+  .card{position:absolute;left:14px;right:14px;bottom:160px;background:rgba(24,32,42,.96);
+        border:1px solid rgba(255,255,255,.12);border-radius:24px;padding:14px 16px 12px 18px;
+        box-shadow:0 12px 30px rgba(0,0,0,.45)}
+  .noterow{display:flex;align-items:center;gap:8px}
+  .note{flex:1;min-width:0;font:600 15px -apple-system,sans-serif;color:#F2F6FA;line-height:1.35;
+        white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .caret{color:#6B7A8C;font-size:13px;flex:none}
+  .row{display:flex;align-items:center;margin-top:4px}
+  .left{flex:1;min-width:0}
+  .dist{font:300 40px -apple-system,sans-serif;color:#3DDC97;line-height:1.05}
+  .sub2{font:12px -apple-system,sans-serif;color:#A7B4C4;margin-top:2px}
+  .hr{height:1px;background:rgba(255,255,255,.12);margin:10px 0 8px}
+  .row2{display:flex;align-items:center}
+  .actions{display:flex;gap:6px;justify-content:flex-end;margin-top:9px}
+  .meta{flex:1;min-width:0}
+  .el{font:12px -apple-system,sans-serif;color:#A7B4C4}
+  .co{font:10px -apple-system,sans-serif;color:#6B7A8C;margin-top:2px;
+      white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mini{height:30px;padding:0 10px;border-radius:16px;background:rgba(30,40,51,.94);
+        border:1px solid rgba(255,255,255,.24);color:#F2F6FA;font:500 11px/28px -apple-system,sans-serif;
+        display:inline-block}
+  .mini + .mini{margin-left:6px}
+  .primary{position:absolute;left:14px;right:14px;bottom:92px;height:56px;border-radius:18px;
+       background:#3DDC97;color:#062018;font:700 17px -apple-system,sans-serif;
+       display:flex;align-items:center;justify-content:center;box-shadow:0 8px 22px rgba(61,220,151,.28)}
+  .bar{position:absolute;left:14px;right:14px;bottom:32px;display:flex;gap:8px}
+  .btn{flex:1;height:50px;border-radius:18px;background:rgba(30,40,51,.94);
+       border:1px solid rgba(255,255,255,.24);color:#F2F6FA;
+       font:600 14px -apple-system,sans-serif;display:flex;align-items:center;justify-content:center}
+</style>
+</head>
+<body>
+<div id="phone">
+  <iframe id="map" src="../app/assets/map.html"></iframe>
+  <div class="top"></div>
+  <div class="title">泊位</div>
+  <div class="sub">守护中 · 走开 300 米提醒</div>
+  <div class="chip">± 5 m</div>
+  <div class="gear">⚙</div>
+
+  <div class="bottom"></div>
+
+  <div class="card">
+    <div class="noterow">
+      <div class="note">昆明理工大学呈贡校区艺术与设计学院</div>
+      <div class="caret">▾</div>
+    </div>
+    <div class="row">
+      <div class="left">
+        <div class="dist">54 m</div>
+        <div class="sub2">车在你的西南偏西方向 · 定位精度 ±5 m</div>
+      </div>
+      <canvas id="compass" width="258" height="258" style="width:86px;height:86px;margin-left:10px"></canvas>
+    </div>
+    <div class="hr"></div>
+    <div class="el" style="margin-top:8px">已停 11 分钟 · 12-02 13:10</div>
+    <div class="co">24.85387, 102.85418 · ±23 m</div>
+    <div class="actions">
+      <span class="mini">拍照</span>
+      <span class="mini">计时</span>
+      <span class="mini">更新位置</span>
+      <span class="mini">分享</span>
+    </div>
+  </div>
+
+  <div class="primary">停车在此 · 记住车位</div>
+  <div class="bar">
+    <div class="btn">找车导航</div>
+    <div class="btn">记录</div>
+    <div class="btn">守护 · 开</div>
+  </div>
+</div>
+<script>
+  (function () {
+    var cv = document.getElementById("compass");
+    var dpr = Math.min(window.devicePixelRatio || 1, 3);
+    var S = 86;
+    cv.width = Math.round(S * dpr);
+    cv.height = Math.round(S * dpr);
+    var g = cv.getContext("2d");
+    g.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+    var cx = S / 2, cy = S / 2, r = S / 2 - 1.5;
+    var heading = 22, carBearing = 235;
+
+    var grad = g.createRadialGradient(cx, cy - r * 0.35, r * 0.1, cx, cy, r * 1.25);
+    grad.addColorStop(0, "#222C38");
+    grad.addColorStop(1, "#11161D");
+    g.beginPath(); g.arc(cx, cy, r, 0, Math.PI * 2); g.fillStyle = grad; g.fill();
+    g.lineWidth = 1; g.strokeStyle = "rgba(255,255,255,.2)"; g.stroke();
+
+    g.save(); g.translate(cx, cy); g.save(); g.rotate(-heading * Math.PI / 180);
+    for (var i = 0; i < 72; i++) {
+      var deg = i * 5, major = i % 6 === 0, cardinal = i % 18 === 0;
+      var outer = r - 5, len = cardinal ? 8 : (major ? 6 : 3.5);
+      var rad = deg * Math.PI / 180;
+      g.beginPath();
+      g.moveTo(Math.sin(rad) * outer, -Math.cos(rad) * outer);
+      g.lineTo(Math.sin(rad) * (outer - len), -Math.cos(rad) * (outer - len));
+      g.lineWidth = cardinal ? 2 : (major ? 1.4 : 1);
+      g.strokeStyle = cardinal ? "rgba(234,243,255,.8)" : (major ? "rgba(234,243,255,.47)" : "rgba(234,243,255,.24)");
+      g.stroke();
+    }
+    g.font = "bold 9.5px -apple-system,sans-serif";
+    g.textAlign = "center"; g.textBaseline = "middle";
+    [["N", 0, "#3DDC97"], ["E", 90, "rgba(234,243,255,.6)"],
+     ["S", 180, "rgba(234,243,255,.6)"], ["W", 270, "rgba(234,243,255,.6)"]].forEach(function (c) {
+      var rad = c[1] * Math.PI / 180;
+      g.fillStyle = c[2];
+      g.fillText(c[0], Math.sin(rad) * (r - 18), -Math.cos(rad) * (r - 18));
+    });
+    g.restore();
+
+    g.rotate((carBearing - heading) * Math.PI / 180);
+    var tipY = -r * 0.66, tailY = 2, halfW = 6.5;
+    g.beginPath();
+    g.moveTo(0, tipY); g.lineTo(halfW, tailY); g.lineTo(0, tailY - 4); g.lineTo(-halfW, tailY);
+    g.closePath();
+    var lg = g.createLinearGradient(0, tipY, 0, tailY);
+    lg.addColorStop(0, "#7BF0BF"); lg.addColorStop(1, "#2BC98A");
+    g.fillStyle = lg; g.fill();
+    g.lineWidth = 1; g.strokeStyle = "rgba(6,32,24,.8)"; g.stroke();
+    g.restore();
+
+    g.beginPath(); g.arc(cx, cy, 5.5, 0, Math.PI * 2); g.fillStyle = "#0E141B"; g.fill();
+    g.beginPath(); g.arc(cx, cy, 3.2, 0, Math.PI * 2); g.fillStyle = "#3DDC97"; g.fill();
+  })();
+
+  var f = document.getElementById("map");
+  f.addEventListener("load", function () {
+    setTimeout(function () {
+      try {
+        var w = f.contentWindow.PW;
+        if (!w) { document.title = "no-bridge"; return; }
+        w.setCar(24.85801, 102.85754, 24.85702, 102.85650, "艺术与设计学院");
+        w.setMe(24.85387, 102.85418, 24.85288, 102.85314, 5);
+        w.setHeading(22);
+        w.setTrack(true);
+        w.flyTo(24.85801, 102.85754, 17.4);
+      } catch (e) {
+        document.title = "bridge-error: " + e.message;
+      }
+    }, 400);
+  });
+</script>
+</body>
+</html>

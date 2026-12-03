@@ -1,0 +1,148 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="AppTheme" parent="AppTheme.Dark" />
+
+    <style name="AppTheme.Dark" parent="@android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">@color/bg_root</item>
+        <item name="android:colorPrimary">@color/accent</item>
+        <item name="android:colorAccent">@color/accent</item>
+        <item name="android:statusBarColor">@color/bg_root</item>
+        <item name="android:navigationBarColor">@color/bg_root</item>
+        <item name="android:textColorPrimary">@color/text_primary</item>
+        <item name="android:textColorSecondary">@color/text_secondary</item>
+
+        <item name="pwBgRoot">@color/bg_root</item>
+        <item name="pwTextPrimary">@color/text_primary</item>
+        <item name="pwTextSecondary">@color/text_secondary</item>
+        <item name="pwTextTertiary">@color/text_tertiary</item>
+        <item name="pwAccent">@color/accent</item>
+        <item name="pwAccentOn">@color/accent_on</item>
+        <item name="pwDivider">@color/divider</item>
+        <item name="pwDanger">@color/danger</item>
+        <item name="pwOverlayScrim">@color/overlay_scrim_dark</item>
+
+        <item name="pwBgCard">@drawable/bg_card</item>
+        <item name="pwBgBtnGhost">@drawable/bg_btn_ghost</item>
+        <item name="pwBgIconButton">@drawable/bg_icon_button</item>
+        <item name="pwBgChip">@drawable/bg_chip</item>
+        <item name="pwBgSegOn">@drawable/bg_seg_on</item>
+        <item name="pwBgSegOff">@drawable/bg_seg_off</item>
+        <item name="pwBgTopScrim">@drawable/bg_top_scrim</item>
+        <item name="pwBgBottomScrim">@drawable/bg_bottom_scrim</item>
+        <item name="pwBgHandle">@drawable/bg_handle_dark</item>
+    </style>
+
+    <style name="AppTheme.Light" parent="@android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:windowBackground">@color/bg_root_light</item>
+        <item name="android:colorPrimary">@color/accent_light</item>
+        <item name="android:colorAccent">@color/accent_light</item>
+        <item name="android:statusBarColor">@color/bg_root_light</item>
+        <item name="android:navigationBarColor">@color/bg_root_light</item>
+        <item name="android:textColorPrimary">@color/text_primary_light</item>
+        <item name="android:textColorSecondary">@color/text_secondary_light</item>
+
+        <item name="pwBgRoot">@color/bg_root_light</item>
+        <item name="pwTextPrimary">@color/text_primary_light</item>
+        <item name="pwTextSecondary">@color/text_secondary_light</item>
+        <item name="pwTextTertiary">@color/text_tertiary_light</item>
+        <item name="pwAccent">@color/accent_light</item>
+        <item name="pwAccentOn">@color/accent_on_light</item>
+        <item name="pwDivider">@color/divider_light</item>
+        <item name="pwDanger">@color/danger_light</item>
+        <item name="pwOverlayScrim">@color/overlay_scrim_light</item>
+
+        <item name="pwBgCard">@drawable/bg_card_light</item>
+        <item name="pwBgBtnGhost">@drawable/bg_btn_ghost_light</item>
+        <item name="pwBgIconButton">@drawable/bg_icon_button_light</item>
+        <item name="pwBgChip">@drawable/bg_chip_light</item>
+        <item name="pwBgSegOn">@drawable/bg_seg_on_light</item>
+        <item name="pwBgSegOff">@drawable/bg_seg_off_light</item>
+        <item name="pwBgTopScrim">@drawable/bg_top_scrim_light</item>
+        <item name="pwBgBottomScrim">@drawable/bg_bottom_scrim_light</item>
+        <item name="pwBgHandle">@drawable/bg_handle_light</item>
+    </style>
+
+    <style name="BtnPrimary">
+        <item name="android:layout_height">54dp</item>
+        <item name="android:background">@drawable/bg_btn_primary</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">#FF062018</item>
+        <item name="android:textSize">16sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:letterSpacing">0.02</item>
+    </style>
+
+    <style name="BtnGhost">
+        <item name="android:layout_height">48dp</item>
+        <item name="android:background">?attr/pwBgBtnGhost</item>
+        <item name="android:gravity">center</item>
+        <item name="android:textColor">?attr/pwTextPrimary</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="BtnMini">
+        <item name="android:layout_height">36dp</item>
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">?attr/pwBgBtnGhost</item>
+        <item name="android:gravity">center</item>
+        <item name="android:orientation">horizontal</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+    </style>
+
+    <style name="SetSection">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">22dp</item>
+        <item name="android:layout_marginBottom">8dp</item>
+        <item name="android:textColor">?attr/pwAccent</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:letterSpacing">0.12</item>
+    </style>
+
+    <style name="SetTitle">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:textColor">?attr/pwTextPrimary</item>
+        <item name="android:textSize">15sp</item>
+    </style>
+
+    <style name="SetValue">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textColor">?attr/pwAccent</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+
+    <style name="SetHint">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">2dp</item>
+        <item name="android:textColor">?attr/pwTextTertiary</item>
+        <item name="android:textSize">11sp</item>
+    </style>
+
+    <style name="SegItem">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">40dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:paddingLeft">14dp</item>
+        <item name="android:paddingRight">14dp</item>
+        <item name="android:textSize">13sp</item>
+        <item name="android:clickable">true</item>
+        <item name="android:focusable">true</item>
+        <item name="android:fontFamily">sans-serif-medium</item>
+    </style>
+</resources>
