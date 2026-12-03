@@ -161,7 +161,7 @@ CI 会在每次推送时构建一次 APK（见 [`.github/workflows/android.yml`]
 
 代码、界面与文档以 [MIT License](LICENSE) 发布。
 
-地图数据不在此列：高德瓦片 © 高德软件有限公司及相关测绘资质单位，OpenStreetMap © OpenStreetMap contributors（ODbL），使用时须遵守各自的服务条款。详见 [LICENSE](LICENSE) 末尾。
+地图数据不在此列：高德瓦片 © 高德软件有限公司及相关测绘资质单位，OpenStreetMap © OpenStreetMap contributors（ODbL），使用时须遵守各自的服务条款。详见 [NOTICE](NOTICE)。
 
 ## 致谢
 

@@ -1,0 +1,32 @@
+# 第三方数据与商标说明
+
+本文件的说明不修改 [LICENSE](LICENSE) 中的 MIT 许可条款，只用于明确哪些内容**不**由本项目授权。
+
+## 地图数据
+
+本仓库中的代码不包含任何地图数据。应用运行时从下列服务按需请求瓦片与逆地理信息，
+数据版权归各自权利人所有：
+
+| 服务 | 权利人 | 条款 |
+| --- | --- | --- |
+| 高德地图瓦片<br>`webrd0{1-4}.is.autonavi.com` | © 高德软件有限公司及相关测绘资质单位 | 《高德地图开放平台服务条款》 |
+| OpenStreetMap 瓦片<br>`tile.openstreetmap.org` | © OpenStreetMap contributors | ODbL 1.0 |
+| Nominatim 逆地理<br>`nominatim.openstreetmap.org` | © OpenStreetMap contributors | Nominatim Usage Policy |
+
+底图数据由持牌服务商提供，本项目不生成、不修改、不伪造地图数据。若将本项目用于商业场景，
+须自行确认并遵守对应地图服务的授权条款。
+
+## 系统地图跳转
+
+应用通过 Intent / URL Scheme 把坐标交给设备上已安装的高德、百度、腾讯或 Google 地图，
+仅传递坐标参数，不获取、不缓存其数据。
+
+## 字体与图标
+
+- 界面字体使用各平台自带字体（黑体 / 宋体 / 等线 / Times New Roman），未嵌入字体文件
+- 应用图标与地图标记由 `tools/gen_icon.py` 程序生成或 Canvas 自绘，无第三方素材
+
+## 商标
+
+「高德」「百度」「腾讯」「Google」「OpenStreetMap」等名称与标识为其各自所有者的商标，
+本项目仅在说明数据来源时提及，不表示任何形式的关联、赞助或背书。

@@ -19,17 +19,3 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
-
-================================================================================
-关于第三方数据
-
-本许可仅覆盖本仓库中的源代码、界面设计与文档。运行时所访问的地图数据归各
-自权利人所有，不适用上述许可：
-
-  · 高德地图瓦片        © 高德软件有限公司及相关测绘资质单位
-                        使用须遵守《高德地图开放平台服务条款》
-  · OpenStreetMap 瓦片  © OpenStreetMap contributors，ODbL 1.0
-  · Nominatim 逆地理    © OpenStreetMap contributors，须遵守其使用政策
-
-底图数据由上述持牌服务商提供，本项目不生成、不修改、不伪造地图数据。若要
-将本项目用于商业场景，须自行确认并遵守对应地图服务的授权条款。
