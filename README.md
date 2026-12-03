@@ -199,4 +199,4 @@ CI 会在每次推送时构建一次 APK（见 [`.github/workflows/android.yml`]
 - 项目在 **DeepSeek 编程智能体**辅助下开发完成，人负责定义判据、验收与决策，AI 负责实现与初定位
 - 地图瓦片由高德与 OpenStreetMap 提供
 - 图标为自绘矢量资源，无第三方素材
-- 感谢 [@EtoileZzz](https://github.com/EtoileZzz) 对本项目的贡献
+- 完整贡献者名单见 [CONTRIBUTORS.md](CONTRIBUTORS.md)，其中包括 [@EtoileZzz](https://github.com/EtoileZzz)
