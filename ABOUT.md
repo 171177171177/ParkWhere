@@ -91,7 +91,7 @@
 
 ## 致谢
 
-- [@EtoileZzz](https://github.com/EtoileZzz) —— 对项目的贡献
+- 完整名单见 [CONTRIBUTORS.md](CONTRIBUTORS.md)
 - DeepSeek 编程智能体 —— 实现与初步定位
 - 高德与 OpenStreetMap —— 地图瓦片数据
 
