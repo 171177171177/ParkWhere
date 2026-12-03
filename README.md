@@ -18,6 +18,8 @@
 
 ---
 
+> 📄 [关于这个项目（详细说明、技术取舍、能力边界）](ABOUT.md)　·　📱 [Android 与 iOS 版差异](docs/platforms.md)
+
 ## 它解决什么问题
 
 地下车库没有卫星信号，墙面和立柱长得一模一样；大型综合体的「B2 层 A 区 137 号」在步行几百米后基本想不起来。市面上的找车应用通常只给一个坐标或一张截图，不给方向，实际用起来还是要边走边试。
@@ -64,9 +66,11 @@
 
 覆盖安装不会丢数据（数据存在应用私有目录的 SharedPreferences 里）。
 
-**iOS** — APK 装不了，`ios/` 是等价能力的 PWA：部署到任意 HTTPS 静态托管（`index.html` 需在根目录），用 Safari 打开后「分享 → 添加到主屏幕」。
+**iOS** — APK 装不了，`ios/` 是一个 PWA：部署到任意 HTTPS 静态托管（`index.html` 需在根目录），用 Safari 打开后「分享 → 添加到主屏幕」。
 
-> 限制：Web 版无法后台提醒。iOS 的地理围栏只能由原生 Swift 实现（`CLCircularRegion`）。
+`ios/` 是**功能子集，不是同款**。记录、地图、距离方位、罗盘、深浅模式、折叠、导航跳转都有；但**没有后台离车提醒、没有骑行行程与轨迹、没有车位照片与计时提醒**。其中前两项受 iOS 限制（网页切到后台即被挂起），后两项是尚未实现。
+
+逐项对比见 [Android 与 iOS 版差异](docs/platforms.md)。
 
 <img src="docs/screenshots/ios-web.png" width="250" alt="iOS Web 版">
 
@@ -186,7 +190,9 @@ CI 会在每次推送时构建一次 APK（见 [`.github/workflows/android.yml`]
 
 代码、界面与文档以 [MIT License](LICENSE) 发布。
 
-地图数据不在此列：高德瓦片 © 高德软件有限公司及相关测绘资质单位，OpenStreetMap © OpenStreetMap contributors（ODbL），使用时须遵守各自的服务条款。详见 [NOTICE](NOTICE)。
+地图数据不在此列，版权归各自权利人，详见 [NOTICE](NOTICE)。其中有一件事需要特别指出：
+
+> **本项目的地图瓦片通过 `webrd0{1-4}.is.autonavi.com/appmaptile` 直接请求，这不是高德开放平台的授权接口**，本项目没有从高德取得任何授权。该实现仅用于学习、教学演示与个人使用，不做批量抓取、不缓存分发、不转售。**若要商用、上架应用商店或部署成对外服务，须自行申请高德（或百度、腾讯）的正式 key 与商用许可，或改用自建/其他合规底图。** 详见 [NOTICE](NOTICE) 中的「关于高德瓦片接口」。
 
 ## 致谢
 

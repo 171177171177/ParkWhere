@@ -50,17 +50,24 @@
 
 ### 与 Android 版的功能差异
 
-| 功能 | Android | iOS PWA |
+| 功能 | Android 2.4 | iOS PWA |
 | --- | --- | --- |
 | 记录车位 / 地图看车 / 距离方位 | ✅ | ✅ |
-| 罗盘指车 | ✅ | ✅（需授权方向传感器） |
-| 一键交给地图 App | ✅ | ✅（Apple 地图 / 高德） |
+| 罗盘指车 | ✅ 含 ±15° 轻震 | ✅ 仅高亮（Safari 无 `vibrate`） |
+| 深浅模式 | ✅ | ✅ |
+| 信息卡折叠 | ✅ | ✅ |
+| 一键交给地图 App | ✅ 高德/百度/腾讯/Google | ✅ Apple 地图 / 高德 |
 | 历史记录、切换当前车位 | ✅ | ✅ |
 | 备份导出 / 导入 | ✅ | 导出 ✅ / 导入 ⬜ |
-| 照片记车位 | ✅ | ⬜（iOS 网页拍照交互差） |
-| **离车提醒（后台）** | ✅ 前台服务 + 闹钟 | ❌ 仅页面打开时前台提醒 |
+| 照片记车位 | ✅ | ⬜（`<input capture>` 可做，未做） |
+| 计时提醒 | ✅ | ⬜（`setTimeout` + Notification 可做，未做） |
 | 骑行行程记录 | ✅ 前台服务 | ❌ iOS 不允许网页后台定位 |
-| 守护时段 / 停留提醒 / 计时 | ✅ | ❌ |
+| **离车提醒（后台）** | ✅ 闹钟链穿透 Doze | ❌ 仅页面打开时前台提醒 |
+| 常驻停车通知 | ✅ 原生实时计时 | ❌ 无对应通知 API |
+
+图例：✅ 已实现　⬜ 技术可行但未实现　❌ 平台限制
+
+更完整的说明（含技术原因、共用部分、如何选择）见 [../docs/platforms.md](../docs/platforms.md)。
 
 ## B：原生 iOS 重写清单
 
@@ -92,7 +99,7 @@ App 需要在 `Info.plist` 声明 `NSLocationWhenInUseUsageDescription`、`NSLoc
 
 ```
 ios/
-  index.html            单文件 PWA（地图引擎 + 全部逻辑，约 950 行）
+  index.html            单文件 PWA（地图引擎 + 全部逻辑，1332 行）
   manifest.webmanifest  PWA 清单（名称、图标、全屏模式）
   apple-touch-icon.png  180×180，iOS 主屏图标
   icon-192.png          192×192
