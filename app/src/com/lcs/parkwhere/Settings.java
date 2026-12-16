@@ -202,6 +202,49 @@ public class Settings {
         sp.edit().putBoolean("card_collapsed", v).apply();
     }
 
+    // ---------------------------------------------------------------- 下车动作 / 云备份
+
+    public boolean motionTrigger() {
+        return sp.getBoolean("motion_trigger", false);
+    }
+
+    public void setMotionTrigger(boolean v) {
+        sp.edit().putBoolean("motion_trigger", v).apply();
+    }
+
+    /** 检测到动作后：ask = 先弹确认（默认），record = 直接记录。 */
+    public String motionAction() {
+        return sp.getString("motion_action", "ask");
+    }
+
+    public void setMotionAction(String v) {
+        sp.edit().putString("motion_action", "record".equals(v) ? "record" : "ask").apply();
+    }
+
+    public String motionTemplate() {
+        return sp.getString("motion_template", "");
+    }
+
+    public void setMotionTemplate(String v) {
+        sp.edit().putString("motion_template", v == null ? "" : v).apply();
+    }
+
+    public String cloudUrl() {
+        return sp.getString("cloud_url", "");
+    }
+
+    public void setCloudUrl(String v) {
+        sp.edit().putString("cloud_url", v == null ? "" : v.trim()).apply();
+    }
+
+    public String cloudKey() {
+        return sp.getString("cloud_key", "");
+    }
+
+    public void setCloudKey(String v) {
+        sp.edit().putString("cloud_key", v == null ? "" : v.trim()).apply();
+    }
+
     private static int clamp(int v, int lo, int hi) {
         return v < lo ? lo : (v > hi ? hi : v);
     }

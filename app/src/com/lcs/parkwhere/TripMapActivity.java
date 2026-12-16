@@ -1,6 +1,7 @@
 package com.lcs.parkwhere;
 
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Build;
 import android.os.Bundle;
 import android.view.View;
@@ -64,6 +65,13 @@ public class TripMapActivity extends Activity {
             public void onClick(View v) {
                 // After zooming in, get the whole ride back in frame.
                 pushTrip();
+            }
+        });
+
+        findViewById(R.id.btn_share).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                shareTrip();
             }
         });
 
@@ -152,6 +160,32 @@ public class TripMapActivity extends Activity {
             map = null;
         }
         super.onDestroy();
+    }
+
+    /** 分享这段行程：统计 + 起终点坐标，交给系统分享面板。 */
+    private void shareTrip() {
+        if (trip == null) {
+            return;
+        }
+        StringBuilder sb = new StringBuilder();
+        sb.append("我的骑行 · ")
+                .append(android.text.format.DateFormat.format("MM-dd HH:mm", trip.start))
+                .append(" — ")
+                .append(android.text.format.DateFormat.format("HH:mm", trip.end))
+                .append("\n");
+        sb.append(String.format(Locale.US, "距离 %s · 用时 %s · 均速 %.1f km/h\n",
+                Geo.meters(trip.distance), Geo.elapsed(trip.durationMs()), trip.avgSpeedKmh()));
+        if (!trip.points.isEmpty()) {
+            double[] a = trip.points.get(0);
+            double[] b = trip.points.get(trip.points.size() - 1);
+            sb.append(String.format(Locale.US, "起点 %.6f, %.6f\n", a[0], a[1]));
+            sb.append(String.format(Locale.US, "终点 %.6f, %.6f\n", b[0], b[1]));
+        }
+        sb.append("—— 泊位 ParkWhere");
+        Intent i = new Intent(Intent.ACTION_SEND);
+        i.setType("text/plain");
+        i.putExtra(Intent.EXTRA_TEXT, sb.toString());
+        startActivity(Intent.createChooser(i, "分享行程"));
     }
 
     private void js(String code) {

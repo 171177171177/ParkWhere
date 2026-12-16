@@ -79,21 +79,6 @@ public final class GeoLabel {
         final Handler h = new Handler(Looper.getMainLooper());
         final boolean[] done = new boolean[]{false};
 
-        // 1) history: the most useful and the most instant source
-        String fromHistory = matchHistory(c, lat, lng, excludeSpotId);
-        if (fromHistory != null) {
-            h.post(new Runnable() {
-                @Override
-                public void run() {
-                    if (!done[0]) {
-                        done[0] = true;
-                        cb.onLabel(fromHistory, SRC_HISTORY);
-                    }
-                }
-            });
-            return;
-        }
-
         // 2) cache
         String[] hit = new String[1];
         if (cached(lat, lng, hit)) {

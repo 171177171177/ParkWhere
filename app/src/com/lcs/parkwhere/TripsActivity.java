@@ -13,9 +13,12 @@ import android.widget.BaseAdapter;
 import android.widget.ListView;
 import android.widget.TextView;
 
+import java.io.File;
 import java.util.ArrayList;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.Set;
 
 /**
  * Records screen: parking spots and trips live here, behind two segments, instead of
@@ -33,6 +36,10 @@ public class TripsActivity extends Activity {
     private TextView segSpots, segTrips, btnToggle, emptyHint;
     private int mode = MODE_SPOTS;
     private boolean appliedDark;
+    private boolean selectMode;
+    private final Set<Integer> selected = new HashSet<>();
+    private TextView btnManage, btnSelectAll, btnBatchPhotos, btnBatchDelete;
+    private View batchBar;
 
     private final Handler ui = new Handler(Looper.getMainLooper());
 
@@ -62,6 +69,36 @@ public class TripsActivity extends Activity {
         segTrips = (TextView) findViewById(R.id.seg_trips);
         btnToggle = (TextView) findViewById(R.id.btn_trip_toggle);
         emptyHint = (TextView) findViewById(R.id.empty_hint);
+        btnManage = (TextView) findViewById(R.id.btn_manage);
+        btnSelectAll = (TextView) findViewById(R.id.btn_select_all);
+        btnBatchPhotos = (TextView) findViewById(R.id.btn_batch_photos);
+        btnBatchDelete = (TextView) findViewById(R.id.btn_batch_delete);
+        batchBar = findViewById(R.id.batch_bar);
+
+        btnManage.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                toggleSelectMode();
+            }
+        });
+        btnSelectAll.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                selectAll();
+            }
+        });
+        btnBatchPhotos.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                confirmDeletePhotos();
+            }
+        });
+        btnBatchDelete.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                confirmBatchDelete();
+            }
+        });
 
         findViewById(R.id.btn_back).setOnClickListener(new View.OnClickListener() {
             @Override
@@ -87,6 +124,10 @@ public class TripsActivity extends Activity {
         list.setOnItemClickListener(new android.widget.AdapterView.OnItemClickListener() {
             @Override
             public void onItemClick(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                if (selectMode) {
+                    toggleSelection(position);
+                    return;
+                }
                 if (mode == MODE_SPOTS) {
                     spotMenu(position);
                 } else {
@@ -99,11 +140,12 @@ public class TripsActivity extends Activity {
             @Override
             public boolean onItemLongClick(android.widget.AdapterView<?> parent, View view,
                                            int position, long id) {
-                if (mode == MODE_TRIPS) {
-                    confirmDeleteTrip(position);
+                if (selectMode) {
+                    toggleSelection(position);
                     return true;
                 }
-                return false;
+                enterSelectMode(position);
+                return true;
             }
         });
 
@@ -137,6 +179,8 @@ public class TripsActivity extends Activity {
 
     private void setMode(int m) {
         mode = m;
+        selectMode = false;
+        selected.clear();
         boolean spotsTab = m == MODE_SPOTS;
         int onBg = ThemeUtil.attrRes(this, R.attr.pwBgSegOn);
         int offBg = ThemeUtil.attrRes(this, R.attr.pwBgSegOff);
@@ -149,6 +193,7 @@ public class TripsActivity extends Activity {
         // The record button is visible on both segments: "start a ride" is not something
         // you should have to discover behind a tab.
         btnToggle.setVisibility(View.VISIBLE);
+        updateSelectUi();
         refresh();
     }
 
@@ -163,7 +208,8 @@ public class TripsActivity extends Activity {
 
         adapter.clear();
         if (mode == MODE_SPOTS) {
-            for (Spot s : spots) {
+            for (int i = 0; i < spots.size(); i++) {
+                Spot s = spots.get(i);
                 boolean isCur = activeId != null && activeId.equals(s.id);
                 String sub = android.text.format.DateFormat.format("MM-dd HH:mm", s.time).toString();
                 if (isCur) {
@@ -175,15 +221,16 @@ public class TripsActivity extends Activity {
                 if (s.photo) {
                     sub += " · 有照片";
                 }
-                adapter.add(s.title(), sub, isCur, false);
+                adapter.add(s.title(), sub, selectMode ? selected.contains(i) : isCur, false);
             }
             emptyHint.setText("还没有停车记录。\n在主界面停好车点一下绿色按钮即可。");
             emptyHint.setVisibility(spots.isEmpty() ? View.VISIBLE : View.GONE);
         } else {
-            for (Trip t : trips) {
+            for (int i = 0; i < trips.size(); i++) {
+                Trip t = trips.get(i);
                 String sub = String.format(Locale.US, "均速 %.1f km/h · %d 个轨迹点",
                         t.avgSpeedKmh(), t.points.size());
-                adapter.add(t.summary(), sub, false, true);
+                adapter.add(t.summary(), sub, selectMode && selected.contains(i), true);
             }
             emptyHint.setText("还没有骑行记录。\n点下面的按钮开始，途中可以退出应用，记录会继续。");
             emptyHint.setVisibility(trips.isEmpty() ? View.VISIBLE : View.GONE);
@@ -310,6 +357,168 @@ public class TripsActivity extends Activity {
                     @Override
                     public void onClick(DialogInterface dialog, int which) {
                         store.removeTrip(t.id);
+                        refresh();
+                    }
+                })
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
+    // ---------------------------------------------------------------- 批量管理
+
+    private int itemCount() {
+        return mode == MODE_SPOTS ? spots.size() : trips.size();
+    }
+
+    private void toggleSelectMode() {
+        selectMode = !selectMode;
+        selected.clear();
+        updateSelectUi();
+        refresh();
+    }
+
+    private void enterSelectMode(int position) {
+        selectMode = true;
+        selected.clear();
+        if (position >= 0) {
+            selected.add(position);
+        }
+        updateSelectUi();
+        refresh();
+    }
+
+    private void toggleSelection(int position) {
+        if (selected.contains(position)) {
+            selected.remove(position);
+        } else {
+            selected.add(position);
+        }
+        adapter.notifyDataSetChanged();
+        updateSelectUi();
+    }
+
+    private void selectAll() {
+        int n = itemCount();
+        if (selected.size() == n && n > 0) {
+            selected.clear();
+        } else {
+            for (int i = 0; i < n; i++) {
+                selected.add(i);
+            }
+        }
+        adapter.notifyDataSetChanged();
+        updateSelectUi();
+    }
+
+    private void updateSelectUi() {
+        batchBar.setVisibility(selectMode ? View.VISIBLE : View.GONE);
+        btnToggle.setVisibility(selectMode ? View.GONE : View.VISIBLE);
+        btnManage.setText(selectMode ? "完成" : "管理");
+        btnBatchPhotos.setVisibility(mode == MODE_SPOTS ? View.VISIBLE : View.GONE);
+        if (selectMode) {
+            btnBatchDelete.setText("删除 " + selected.size() + " 项");
+            boolean all = selected.size() > 0 && selected.size() == itemCount();
+            btnSelectAll.setText(all ? "取消全选" : "全选");
+        }
+    }
+
+    private void confirmBatchDelete() {
+        if (selected.isEmpty()) {
+            toast("先点选要删除的项目");
+            return;
+        }
+        final int n = selected.size();
+        String what = mode == MODE_SPOTS ? "条停车记录（连同照片）" : "段骑行行程";
+        new AlertDialog.Builder(this)
+                .setTitle("删除选中的 " + n + " " + what + "？")
+                .setPositiveButton("删除", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        doBatchDelete();
+                    }
+                })
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
+    private void doBatchDelete() {
+        int n = 0;
+        if (mode == MODE_SPOTS) {
+            Spot cur = store.active();
+            boolean curDeleted = false;
+            List<Spot> del = new ArrayList<>();
+            for (int i : selected) {
+                if (i >= 0 && i < spots.size()) {
+                    del.add(spots.get(i));
+                }
+            }
+            for (Spot s : del) {
+                store.remove(s.id);
+                File f = PhotoProvider.photoFile(this, s.id);
+                if (f.exists()) {
+                    f.delete();
+                }
+                if (cur != null && s.id.equals(cur.id)) {
+                    curDeleted = true;
+                }
+            }
+            if (curDeleted) {
+                ParkCheckReceiver.disarm(this);
+                RemindReceiver.cancel(this);
+                store.setLastNotify(0L);
+                Notifier.cancelAll(this);
+            }
+            n = del.size();
+            toast("已删除 " + n + " 条停车记录");
+        } else {
+            List<Trip> del = new ArrayList<>();
+            for (int i : selected) {
+                if (i >= 0 && i < trips.size()) {
+                    del.add(trips.get(i));
+                }
+            }
+            for (Trip t : del) {
+                store.removeTrip(t.id);
+            }
+            n = del.size();
+            toast("已删除 " + n + " 段行程");
+        }
+        selected.clear();
+        selectMode = false;
+        updateSelectUi();
+        refresh();
+    }
+
+    private void confirmDeletePhotos() {
+        if (selected.isEmpty()) {
+            toast("先点选要删照片的记录");
+            return;
+        }
+        final int n = selected.size();
+        new AlertDialog.Builder(this)
+                .setTitle("删除选中 " + n + " 条记录的照片？")
+                .setMessage("只删照片，停车记录保留。")
+                .setPositiveButton("删除照片", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        int c = 0;
+                        for (int i : selected) {
+                            if (i >= 0 && i < spots.size()) {
+                                Spot s = spots.get(i);
+                                File f = PhotoProvider.photoFile(TripsActivity.this, s.id);
+                                if (f.exists() && f.delete()) {
+                                    c++;
+                                }
+                                if (s.photo) {
+                                    s.photo = false;
+                                    store.update(s);
+                                }
+                            }
+                        }
+                        toast("已删除 " + c + " 张照片，记录保留");
+                        selected.clear();
+                        selectMode = false;
+                        updateSelectUi();
                         refresh();
                     }
                 })

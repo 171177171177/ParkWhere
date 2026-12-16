@@ -54,6 +54,7 @@ public class MainActivity extends Activity {
 
     private ViewGroup rootContainer;
     private ViewGroup bottomPanel;
+    private MotionTrigger motionTrigger;
     private WebView map;
     private TextView tvNote;
     private TextView tvDistance;
@@ -271,6 +272,7 @@ public class MainActivity extends Activity {
         ensurePermissions();
         showLastCrashIfAny();
         readShortcut(getIntent());
+        handleNfcIntent(getIntent());
     }
 
     // ---------------------------------------------------------------- launcher shortcuts
@@ -308,6 +310,7 @@ public class MainActivity extends Activity {
         setIntent(intent);
         readShortcut(intent);
         runPendingShortcut();
+        handleNfcIntent(intent);
     }
 
     private void showLastCrashIfAny() {
@@ -397,9 +400,11 @@ public class MainActivity extends Activity {
             return;
         }
         double[] g = CoordUtil.wgs2gcj(active.lat, active.lng);
+        // 地图上 P 点上方显示经纬度：车位名可能是旧标签，坐标永远是当前位置的真实值
+        String pinLabel = CoordUtil.fmt(active.lat) + "," + CoordUtil.fmt(active.lng);
         js(String.format(Locale.US, "PW.setCar(%s,%s,%s,%s,%s)",
                 CoordUtil.fmt(g[0]), CoordUtil.fmt(g[1]),
-                CoordUtil.fmt(active.lat), CoordUtil.fmt(active.lng), jsStr(active.title())));
+                CoordUtil.fmt(active.lat), CoordUtil.fmt(active.lng), jsStr(pinLabel)));
         if (refocus) {
             js("PW.focusCar(" + settings.mapZoom() + ")");
         }
@@ -751,6 +756,7 @@ public class MainActivity extends Activity {
         }
         startTracker();
         startCompass();
+        startMotionWatch();
         applyMapPreferences();
         ui.removeCallbacks(tick);
         ui.post(tick);
@@ -766,6 +772,7 @@ public class MainActivity extends Activity {
         ui.removeCallbacks(tick);
         stopTracker();
         stopCompass();
+        stopMotionWatch();
     }
 
     @Override
@@ -1031,16 +1038,14 @@ public class MainActivity extends Activity {
     }
 
     private void afterSample(final double lat, final double lng, final float acc) {
-        boolean keepUserLabel = active != null && !TextUtils.isEmpty(active.note) && !active.noteAuto;
-        String initial = (active != null && !TextUtils.isEmpty(active.note))
-                ? active.note
-                : GeoLabel.coordinateLabel(lat, lng);
+        // 每次停车都用当前坐标重新解析标签：不再沿用上一次的名称
+        String initial = GeoLabel.coordinateLabel(lat, lng);
         saveSpot(lat, lng, acc, initial);
         if (active != null) {
-            active.noteAuto = !keepUserLabel;
+            active.noteAuto = true;
             store.update(active);
         }
-        if (!settings.autoLabel() || keepUserLabel || active == null) {
+        if (!settings.autoLabel() || active == null) {
             return;
         }
         final String spotId = active.id;
@@ -1111,6 +1116,83 @@ public class MainActivity extends Activity {
         pushCar(true);
         pushMe(true);
         toast(merged ? "车位已更新" : "已记住车位 · 走开 " + settings.alarmDistance() + " 米后会提醒你");
+    }
+
+    // ---------------------------------------------------------------- NFC
+
+    /** 碰一下贴有 parkwhere://park 的 NFC 标签 → 记住当前车位。 */
+    private void handleNfcIntent(android.content.Intent intent) {
+        if (intent == null) {
+            return;
+        }
+        android.net.Uri d = intent.getData();
+        if (d == null || !"parkwhere".equals(d.getScheme())) {
+            return;
+        }
+        ui.postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (me == null) {
+                    toast("还没拿到定位，稍后再碰一次");
+                    return;
+                }
+                toast("NFC · 记住这个车位");
+                recordHere();
+            }
+        }, 800L);
+    }
+
+    // ---------------------------------------------------------------- 下车动作
+
+    private void startMotionWatch() {
+        stopMotionWatch();
+        if (!settings.motionTrigger()) {
+            return;
+        }
+        double[][] tpl = MotionTrigger.loadTemplate(this);
+        if (tpl == null) {
+            return;
+        }
+        motionTrigger = new MotionTrigger(this);
+        if (!motionTrigger.available()) {
+            motionTrigger = null;
+            return;
+        }
+        motionTrigger.start(tpl[0], tpl[1], new MotionTrigger.Callback() {
+            @Override
+            public void onMotion() {
+                if (sampling || TripService.isRunning()) {
+                    return;
+                }
+                if ("record".equals(settings.motionAction())) {
+                    toast("检测到下车动作 · 正在记住车位");
+                    recordHere();
+                    return;
+                }
+                new AlertDialog.Builder(MainActivity.this)
+                        .setTitle("检测到下车动作")
+                        .setMessage("要把这里记为车位吗？")
+                        .setPositiveButton("记住车位", new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface d, int w) {
+                                recordHere();
+                            }
+                        })
+                        .setNegativeButton("不用", null)
+                        .show();
+            }
+
+            @Override
+            public void onCollected(boolean ok) {
+            }
+        });
+    }
+
+    private void stopMotionWatch() {
+        if (motionTrigger != null) {
+            motionTrigger.stop();
+            motionTrigger = null;
+        }
     }
 
     // ---------------------------------------------------------------- photo

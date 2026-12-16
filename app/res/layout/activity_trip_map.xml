@@ -136,5 +136,21 @@
             android:lineSpacingExtra="2dp"
             android:textColor="?attr/pwTextSecondary"
             android:textSize="12sp" />
+
+        <TextView
+            android:id="@+id/btn_share"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="12dp"
+            android:background="?attr/pwBgIconButton"
+            android:clickable="true"
+            android:focusable="true"
+            android:paddingLeft="14dp"
+            android:paddingTop="8dp"
+            android:paddingRight="14dp"
+            android:paddingBottom="8dp"
+            android:text="分享这段行程"
+            android:textColor="?attr/pwTextPrimary"
+            android:textSize="12sp" />
     </LinearLayout>
 </FrameLayout>

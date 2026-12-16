@@ -231,6 +231,56 @@ public class SettingsActivity extends Activity {
             }
         });
 
+        final Switch swMotion = (Switch) findViewById(R.id.sw_motion);
+        if (swMotion != null) {
+            swMotion.setChecked(settings.motionTrigger());
+            swMotion.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
+                @Override
+                public void onCheckedChanged(android.widget.CompoundButton b, boolean checked) {
+                    settings.setMotionTrigger(checked);
+                    if (checked && MotionTrigger.loadTemplate(SettingsActivity.this) == null) {
+                        Toast.makeText(SettingsActivity.this, "先点「采集动作」学一次",
+                                Toast.LENGTH_SHORT).show();
+                    }
+                }
+            });
+        }
+        final Switch swMotionAuto = (Switch) findViewById(R.id.sw_motion_auto);
+        if (swMotionAuto != null) {
+            swMotionAuto.setChecked("record".equals(settings.motionAction()));
+            swMotionAuto.setOnCheckedChangeListener(new android.widget.CompoundButton.OnCheckedChangeListener() {
+                @Override
+                public void onCheckedChanged(android.widget.CompoundButton b, boolean checked) {
+                    settings.setMotionAction(checked ? "record" : "ask");
+                }
+            });
+        }
+        findViewById(R.id.btn_motion_collect).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startMotionCollect();
+            }
+        });
+
+        findViewById(R.id.btn_nfc_write).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                startActivity(new android.content.Intent(SettingsActivity.this, NfcWriteActivity.class));
+            }
+        });
+        findViewById(R.id.btn_cloud_upload).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                cloudDialog(true);
+            }
+        });
+        findViewById(R.id.btn_cloud_restore).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                cloudDialog(false);
+            }
+        });
+
         findViewById(R.id.btn_done).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -245,6 +295,83 @@ public class SettingsActivity extends Activity {
                     + "，已记录，回主界面可查看", Toast.LENGTH_LONG).show();
             finish();
         }
+    }
+
+    // ---------------------------------------------------------------- 下车动作 / 云备份
+
+    private void startMotionCollect() {
+        final MotionTrigger mt = new MotionTrigger(this);
+        if (!mt.available()) {
+            Toast.makeText(this, "这台设备没有加速度传感器", Toast.LENGTH_SHORT).show();
+            return;
+        }
+        Toast.makeText(this, "3 秒内做一次「从支架上拿下手机」", Toast.LENGTH_LONG).show();
+        mt.collect(new MotionTrigger.Callback() {
+            @Override
+            public void onMotion() {
+            }
+
+            @Override
+            public void onCollected(boolean ok) {
+                Toast.makeText(SettingsActivity.this,
+                        ok ? "动作已学会" : "没采到明显动作，再试一次",
+                        Toast.LENGTH_SHORT).show();
+            }
+        });
+    }
+
+    private void cloudDialog(final boolean upload) {
+        final android.widget.EditText urlIn = new android.widget.EditText(this);
+        final android.widget.EditText keyIn = new android.widget.EditText(this);
+        urlIn.setHint("https://xxxx.supabase.co");
+        urlIn.setText(settings.cloudUrl());
+        keyIn.setHint("anon key");
+        keyIn.setText(settings.cloudKey());
+        android.widget.LinearLayout box = new android.widget.LinearLayout(this);
+        box.setOrientation(android.widget.LinearLayout.VERTICAL);
+        box.setPadding(48, 16, 48, 0);
+        box.addView(urlIn);
+        box.addView(keyIn);
+        new AlertDialog.Builder(this)
+                .setTitle(upload ? "上传到云端" : "从云端恢复")
+                .setView(box)
+                .setPositiveButton(upload ? "上传" : "恢复", new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface d, int w) {
+                        settings.setCloudUrl(urlIn.getText().toString());
+                        settings.setCloudKey(keyIn.getText().toString());
+                        doCloud(upload);
+                    }
+                })
+                .setNegativeButton("取消", null)
+                .show();
+    }
+
+    private void doCloud(final boolean upload) {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                String msg;
+                try {
+                    if (upload) {
+                        CloudSync.push(SettingsActivity.this, settings.cloudUrl(), settings.cloudKey());
+                        msg = "已上传到云端";
+                    } else {
+                        CloudSync.pull(SettingsActivity.this, settings.cloudUrl(), settings.cloudKey());
+                        msg = "已从云端恢复";
+                    }
+                } catch (Exception e) {
+                    msg = "失败：" + e.getMessage();
+                }
+                final String m = msg;
+                runOnUiThread(new Runnable() {
+                    @Override
+                    public void run() {
+                        Toast.makeText(SettingsActivity.this, m, Toast.LENGTH_LONG).show();
+                    }
+                });
+            }
+        }).start();
     }
 
     // ---------------------------------------------------------------- seek plumbing

@@ -6,8 +6,8 @@
 
 [![License: MIT](https://img.shields.io/badge/License-MIT-3DDC97.svg)](LICENSE)
 [![Platform](https://img.shields.io/badge/Android-5.0%2B-1F3864.svg)]()
-[![Version](https://img.shields.io/badge/version-2.4-success.svg)](CHANGELOG.md)
-[![APK](https://img.shields.io/badge/APK-164%20KB-orange.svg)]()
+[![Version](https://img.shields.io/badge/version-2.7-success.svg)](CHANGELOG.md)
+[![APK](https://img.shields.io/badge/APK-176%20KB-orange.svg)]()
 [![No SDK](https://img.shields.io/badge/third--party%20SDK-0-blue.svg)]()
 
 一个 164 KB 的安卓停车位置记录应用。零第三方 SDK、无账号、无广告、无埋点。

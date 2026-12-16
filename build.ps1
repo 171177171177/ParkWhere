@@ -38,8 +38,8 @@ $flats = (Get-ChildItem "$b\res" -Recurse -Filter *.flat).FullName
     -A "$app\assets" `
     --min-sdk-version 21 `
     --target-sdk-version 34 `
-    --version-code 15 `
-    --version-name "2.4" `
+    --version-code 18 `
+    --version-name "2.7" `
     --auto-add-overlay `
     $flats
 if ($LASTEXITCODE -ne 0) { Write-Host "aapt2 link failed" -ForegroundColor Red; exit 1 }
@@ -80,7 +80,7 @@ if (-not (Test-Path $ks)) {
 }
 
 Step "sign"
-$final = "$out\ParkWhere-2.4.apk"
+$final = "$out\ParkWhere-2.7.apk"
 if (Test-Path $final) { Remove-Item $final -Force }
 & "$bt\apksigner.bat" sign --ks $ks --ks-pass pass:parkwhere --key-pass pass:parkwhere `
     --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true `

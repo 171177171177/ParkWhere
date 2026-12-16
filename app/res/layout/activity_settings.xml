@@ -489,6 +489,118 @@
                 android:text="备份包含全部车位、行程和设置，存成一个 JSON 文件；导入不会删除现有记录，只补充缺的" />
 
             <TextView
+                style="@style/SetSection"
+                android:text="下车动作" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/tv_motion_title"
+                    style="@style/SetTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="拿起手机就记车位" />
+
+                <Switch
+                    android:id="@+id/sw_motion"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/SetHint"
+                android:text="先采集一次「从支架上拿下手机」的动作；学会后，每次做这个动作会自动记住车位（不在骑行记录中触发）。" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    style="@style/SetTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="检测到动作直接记录" />
+
+                <Switch
+                    android:id="@+id/sw_motion_auto"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content" />
+            </LinearLayout>
+
+            <TextView
+                style="@style/SetHint"
+                android:text="关：先弹确认框，由你决定记不记（默认）。开：检测到就记下车位。" />
+
+            <TextView
+                style="@style/SetSection"
+                android:text="NFC 贴纸" />
+
+            <TextView
+                style="@style/SetHint"
+                android:text="把 NFC 贴纸贴在车把或支架上，用 NFC Tools 写入 URI：parkwhere://park。之后手机碰一下就会记住车位，比动作识别人更可靠。" />
+
+            <TextView
+                android:id="@+id/btn_nfc_write"
+                style="@style/SegItem"
+                android:layout_width="match_parent"
+                android:layout_marginTop="10dp"
+                android:background="?attr/pwBgSegOff"
+                android:text="写入 NFC 标签"
+                android:textColor="?attr/pwAccent" />
+
+            <TextView
+                android:id="@+id/btn_motion_collect"
+                style="@style/SegItem"
+                android:layout_width="match_parent"
+                android:layout_marginTop="10dp"
+                android:background="?attr/pwBgSegOff"
+                android:text="采集动作（3 秒）"
+                android:textColor="?attr/pwAccent" />
+
+            <TextView
+                style="@style/SetSection"
+                android:text="云备份" />
+
+            <TextView
+                style="@style/SetHint"
+                android:text="填入 Supabase 项目 URL 与 anon key 即可把备份上传到云端；换机或重装后点「从云端恢复」。需要先在 Supabase 建一张 backups 表，见 README。" />
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="10dp"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/btn_cloud_upload"
+                    style="@style/SegItem"
+                    android:layout_width="0dp"
+                    android:layout_weight="1"
+                    android:background="?attr/pwBgSegOff"
+                    android:text="上传到云端"
+                    android:textColor="?attr/pwAccent" />
+
+                <TextView
+                    android:id="@+id/btn_cloud_restore"
+                    style="@style/SegItem"
+                    android:layout_width="0dp"
+                    android:layout_marginLeft="8dp"
+                    android:layout_weight="1"
+                    android:background="?attr/pwBgSegOff"
+                    android:text="从云端恢复"
+                    android:textColor="?attr/pwTextPrimary" />
+            </LinearLayout>
+
+            <TextView
                 android:id="@+id/btn_clear_history"
                 style="@style/SegItem"
                 android:layout_width="match_parent"
