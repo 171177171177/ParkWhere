@@ -58,8 +58,8 @@ step "aapt2 link"
   -A "$APP/assets" \
   --min-sdk-version 21 \
   --target-sdk-version 34 \
-  --version-code 15 \
-  --version-name "2.4" \
+  --version-code 18 \
+  --version-name "2.7" \
   --auto-add-overlay \
   "$B"/res/*.flat
 
@@ -89,7 +89,7 @@ if [ ! -f "$KS" ]; then
 fi
 
 step "sign"
-FINAL="$OUT/ParkWhere-2.4.apk"
+FINAL="$OUT/ParkWhere-2.7.apk"
 rm -f "$FINAL"
 "$BT/apksigner" sign --ks "$KS" --ks-pass pass:parkwhere --key-pass pass:parkwhere \
   --v1-signing-enabled true --v2-signing-enabled true --v3-signing-enabled true \
@@ -105,7 +105,7 @@ import os, sys, zipfile
 
 root = os.path.abspath(sys.argv[1])
 parent = os.path.dirname(root)
-ver = "2.4"
+ver = "2.7"
 
 # 1. Refresh out/parkwhere-ios.zip
 ios_zip = os.path.join(root, "out", "parkwhere-ios.zip")
@@ -130,7 +130,7 @@ with zipfile.ZipFile(bundle_zip, "w", zipfile.ZIP_DEFLATED) as z:
             dirnames[:] = sorted(d for d in dirnames if not d.startswith("."))
         for fn in sorted(filenames):
             if fn.startswith(".") or fn.endswith(".class"): continue
-            if rel_dir == "out" and fn.startswith("ParkWhere-2.3"): continue
+            if rel_dir == "out" and fn.startswith("ParkWhere-2.6"): continue
             fp = os.path.join(dirpath, fn)
             arc = os.path.join(prefix, fn) if rel_dir == "." else os.path.join(prefix, rel_dir, fn)
             z.write(fp, arc)
